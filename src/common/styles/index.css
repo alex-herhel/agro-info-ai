@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --animate-hint: hint 3.5s ease-in-out both;
+  --animate-point: point 0.9s ease-in-out infinite alternate;
+
+  @keyframes hint {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    15%,
+    85% {
+      opacity: 1;
+      transform: none;
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+  }
+
+  @keyframes point {
+    to {
+      transform: translateY(-8px);
+    }
+  }
+}
+
+body {
+  @apply flex h-dvh flex-col bg-stone-50 text-stone-900;
+  font-family: system-ui, sans-serif;
+}

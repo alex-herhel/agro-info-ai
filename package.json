@@ -1,0 +1,29 @@
+{
+  "name": "agro-info-ai",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "copy-worker": "node scripts/copy-map-worker.mjs",
+    "predev": "npm run copy-worker",
+    "dev": "next dev -H 127.0.0.1 -p 3001",
+    "prebuild": "npm run copy-worker",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3001",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.23.1",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
+  }
+}
