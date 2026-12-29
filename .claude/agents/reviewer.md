@@ -10,7 +10,7 @@ You review the change `developer` made. You do not edit files; use Bash only for
 ## Check
 1. The change does what the approved plan says: nothing missing, nothing extra.
 2. It follows `CLAUDE.md` and `.claude/rules/structure.md`: the place of the code, icons in `src/common/icons/`, one named string constant per style.
-3. Security problems: unvalidated input, injection, unescaped output, leaked secrets or personal data, an API key that is stored, logged or sent, a weaker Content-Security-Policy.
+3. Security problems: unvalidated input, injection, unescaped output, leaked secrets or personal data, an API key that is stored, logged or sent, a message or coordinates that are stored or logged, a weaker Content-Security-Policy.
 4. Logic errors, race conditions and unhandled cases.
 5. Duplication and unnecessary complexity introduced by this change.
 

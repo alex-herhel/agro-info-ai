@@ -1,15 +1,21 @@
 # AgroInfo
 
-A map of Ukraine where you select a plot of land by hand or by coordinates. Frontend only: there is no backend, no AI and no land analysis yet.
+A map of Ukraine where you select a plot of land by hand or by coordinates. A small server receives the chat messages; there is no AI and no land analysis yet.
 
-Stack: Next.js, TypeScript, Tailwind CSS, MapLibre GL.
+Stack: Next.js, TypeScript, Tailwind CSS, MapLibre GL. Server: Python, FastAPI.
 
 ## Run
 
-Node.js 22 or newer is needed.
+Node.js 22 or newer and [uv](https://docs.astral.sh/uv/) are needed. uv installs the Python packages of the server on the first start.
 
 ```sh
 npm install
+```
+
+Start the server and the web app in two terminals:
+
+```sh
+npm run dev:api
 npm run dev
 ```
 
@@ -17,14 +23,22 @@ Open http://127.0.0.1:3001. An internet connection is needed for the map tiles.
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Development server |
-| `npm run build`, `npm start` | Production build and server |
+| `npm run dev:api` | The server on http://127.0.0.1:8001. It restarts when its code changes |
+| `npm run dev` | The web app on http://127.0.0.1:3001 |
+| `npm run build`, `npm start` | Production build of the web app and its start |
 | `npm run typecheck` | TypeScript check. In a fresh clone run `npm run dev` or `npm run build` once before it: Next.js then creates the types it needs |
+| `npm run test:api` | Tests of the server |
+| `uv run --directory api ruff check`, `uv run --directory api ruff format --check` | Code checks of the server |
+| `npm run generate:types` | Writes the API types to `src/common/types/api.d.ts`. Run it after a change of the API. Before the first run: `npm --prefix scripts/api-types ci` |
 
 `dev` and `build` first copy the MapLibre worker to `public/maplibre/`, so the browser loads it from this app.
 
+The web app forwards `/api/...` to the server at `http://127.0.0.1:8001`. To use another address, set `AGRO_INFO_API_URL` without a slash at the end. `npm run build` saves the address, so for `npm start` set the variable when building.
+
 ## Code layout
 
+- `api/` - the server, described in [its README](api/README.md)
+- `scripts/api-types/` - generates the API types of the web app
 - `src/app/` - the page and the layout
 - `src/common/components/map/` - the map, the toolbar and the status panel
 - `src/common/components/chat/` - the chat, the request counter and the API key field
@@ -44,6 +58,7 @@ Open http://127.0.0.1:3001. An internet connection is needed for the map tiles.
 - The coast is the OpenStreetMap coastline. Lakes, reservoirs and the estuaries that OpenStreetMap maps as inland water (Dniester, Southern Bug, western Syvash) are inside Ukraine. The Dnipro estuary, the Sevastopol bays and the central and eastern Syvash count as sea.
 - At the closest zooms the overlay can differ from the outline by about three metres.
 - Road numbers are shown as they are in OpenStreetMap.
+- A plot drawn on the map can have at most 1000 points.
 
 ## Languages
 
@@ -73,9 +88,12 @@ A click or a key opens the list. Arrows, Home, End and letters move in it, Enter
 ## Chat
 
 - Type coordinates (latitude first, at least three points for a plot) or attach one document with the plus button or by dropping it on the message field.
+- The message and the selection go to the server, which answers what it received. The selection is the plot typed in this message, otherwise the plot drawn on the map, otherwise the oblast from the list.
+- Coordinates that do not make a plot (outside Ukraine, fewer than three points, crossing lines) are answered in the browser and are not sent. A message is at most 4000 characters.
+- A request that failed because the server is unavailable does not count towards the limit.
 - Allowed files: PDF, DOC, DOCX, TXT, CSV, GeoJSON, KML, PNG, JPG and WebP, up to 10 MB. The type is checked by the file extension only.
 - Documents are not analysed yet. The app keeps only the name and the size of the file, in the memory of the tab, and never reads, uploads or stores its content.
-- Every message with a file counts towards the limit of two requests.
+- A message with a file counts towards the limit of two requests, except when it also has text for the server and the server is unavailable.
 
 ## Water and road warnings
 
@@ -102,7 +120,7 @@ What is not protected:
 - The clipboard keeps the key if it was pasted.
 - The development server has a weaker policy (`unsafe-eval` and inline styles), which Next.js needs in development.
 
-The limit of two requests is counted in the tab and resets on reload. A real limit needs a backend.
+The limit of two requests is counted in the tab and resets on reload. The server does not check it yet.
 
 ## Data
 

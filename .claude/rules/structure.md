@@ -1,11 +1,23 @@
 # Code layout
 
-One Next.js app: TypeScript, Tailwind CSS, MapLibre GL. There is no backend.
+A Next.js app (TypeScript, Tailwind CSS, MapLibre GL) and its server in `api/` (Python, FastAPI, returns JSON only).
 
 ```
 public/mascot/          the picture of Kolos
 scripts/                copies the MapLibre worker to public/maplibre/ before dev and build
-constants.ts            security headers used by next.config.ts
+  api-types/            a separate package that generates src/common/types/api.d.ts from the server
+constants.ts            security headers and the server address used by next.config.ts
+api/
+  pyproject.toml
+  app/
+    main.py             creates the server and includes the module routers
+    common/             error responses, handlers, models, constants, utils
+    modules/<name>/     one area of the server: chat
+      routers/          api_router.py, constants.py
+      services/         logic that knows nothing about HTTP
+      schemas/          request and response models, constants.py
+      responses/        serializers.py
+  tests/modules/<name>/
 src/
   app/                  the page, the layout, their styles and icon.svg (tab icon and logo)
   proxy.ts              Content-Security-Policy; its constants are in src/constants.ts
@@ -33,6 +45,17 @@ src/
 - Interface texts live in `texts.ts`, in Ukrainian and English. A text is never written directly in a component. Exceptions are names that are the same in every language: they are constants.
 - Function names start with a verb. React components and hooks follow the React naming.
 - If nothing fits, stop and ask the owner; do not invent a new place.
+
+## Server
+
+- `routers/api_router.py` holds only the router object and its route handlers. Route paths are written directly in the `@router` decorators.
+- `services/` knows nothing about HTTP.
+- Constants live in a `constants.py` next to the code that uses them.
+- Function names start with a verb: `get_` if the function returns a value, `create_`, `update_` and so on if it performs an action. Functions registered as error handlers are named `handle_...`.
+- Errors are `application/problem+json` and never repeat the input. Request bodies and coordinates are never logged.
+- Never edit `src/common/types/api.d.ts` by hand: run `npm run generate:types` after a change of the API.
+- Server tests live in `api/tests/modules/<name>/`.
+- `api/README.md` is kept up to date.
 
 ## Styles
 

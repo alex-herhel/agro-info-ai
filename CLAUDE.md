@@ -1,11 +1,12 @@
 # AgroInfo
 
 An open public demo: a map of Ukraine where a visitor selects a plot of land by hand or by coordinates.
-Stack: Next.js, TypeScript, Tailwind CSS, MapLibre GL. Frontend only: no backend, no land analysis and no LLM yet.
+Stack: Next.js, TypeScript, Tailwind CSS, MapLibre GL; the server in `api/` is Python and FastAPI. No database, no land analysis and no LLM yet.
 
 Behaviour that must not regress:
 - The API key is kept only in the memory of the open tab. It is never stored, logged, shown again or sent anywhere.
 - Attached documents are never read, uploaded or stored; the app keeps only the name and the size.
+- The message and the selected plot or oblast are sent only to this app's server, used for one request, never stored or logged.
 - The Content-Security-Policy allows only this app and the two map hosts.
 - The interface works in Ukrainian and English.
 
