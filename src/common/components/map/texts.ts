@@ -1,5 +1,7 @@
 import type { Language } from "@/common/types";
 
+import { MAX_AREA_POINTS } from "./constants";
+
 const EN_TEXTS = {
   toolbar: {
     label: "Map tools",
@@ -28,6 +30,7 @@ const EN_TEXTS = {
     crossing: "The lines of the plot must not cross. Put the point somewhere else.",
     closing: "The plot cannot be closed: its border would cross itself or its area would be zero.",
     tooFewPoints: "Add at least three points.",
+    tooManyPoints: `A plot can have at most ${MAX_AREA_POINTS} points. Click the first point to close it.`,
   },
   terrain: {
     checking: "Checking the plot for water and roads…",
@@ -81,6 +84,7 @@ const UK_TEXTS: MapTexts = {
     crossing: "Лінії ділянки не мають перетинатися. Поставте точку в іншому місці.",
     closing: "Ділянку не можна замкнути: її межа перетне сама себе або площа дорівнюватиме нулю.",
     tooFewPoints: "Додайте щонайменше три точки.",
+    tooManyPoints: `Ділянка може мати щонайбільше ${MAX_AREA_POINTS} точок. Натисніть на першу точку, щоб замкнути її.`,
   },
   terrain: {
     checking: "Перевіряємо, чи є на ділянці вода й дороги…",

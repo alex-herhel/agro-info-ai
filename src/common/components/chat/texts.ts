@@ -5,6 +5,7 @@ const UK_NO_ANALYSIS = "Аналіз придатності землі поки 
 
 const EN_TEXTS = {
   title: "Chat",
+  waiting: "Waiting for the reply…",
   locked: "You have no requests left. Enter an API key to continue.",
   form: {
     inputLabel: "Message",
@@ -50,7 +51,13 @@ const EN_TEXTS = {
       "Some points are outside Ukraine, so the plot was not selected. Check the order: latitude first, then longitude, with a dot for decimals.",
     invalid:
       "The plot was not selected: its border crosses itself or its area is zero. Check the order of the points.",
-    noCoordinates: `I could not find coordinates in your message. ${EN_NO_ANALYSIS} For now I can only select a plot by coordinates, for example: 49.60, 31.50; 49.60, 31.52; 49.59, 31.52.`,
+    oblast: (name: string) => `The server received your request. Selected oblast: ${name}.`,
+    plot: (pointCount: number, center: string) =>
+      `The server received your plot. Number of points: ${pointCount}, center: ${center}.`,
+    nothingSelected:
+      "The server received your request, but no plot or oblast is selected. Draw a plot on the map, choose an oblast from the list or type at least three points, for example: 49.60, 31.50; 49.60, 31.52; 49.59, 31.52.",
+    noAnalysis: EN_NO_ANALYSIS,
+    unavailable: "The server is unavailable. Try again.",
     document: "Document analysis is not available yet: the file was not read, uploaded or saved.",
     hiddenKey:
       "Your message seems to contain a key. I did not show or save it. Enter keys only in the API key field.",
@@ -61,6 +68,7 @@ export type ChatTexts = typeof EN_TEXTS;
 
 const UK_TEXTS: ChatTexts = {
   title: "Чат",
+  waiting: "Чекаємо на відповідь…",
   locked: "Запити закінчилися. Щоб продовжити, введіть API-ключ.",
   form: {
     inputLabel: "Повідомлення",
@@ -105,7 +113,13 @@ const UK_TEXTS: ChatTexts = {
       "Деякі точки розташовані за межами України, тому ділянку не виділено. Перевірте порядок: спочатку широта, потім довгота, дробова частина — через крапку.",
     invalid:
       "Ділянку не виділено: її межа перетинає сама себе або площа дорівнює нулю. Перевірте порядок точок.",
-    noCoordinates: `У повідомленні не знайдено координат. ${UK_NO_ANALYSIS} Поки що можна лише виділити ділянку за координатами, наприклад: 49.60, 31.50; 49.60, 31.52; 49.59, 31.52.`,
+    oblast: (name) => `Сервер отримав запит. Вибрана область: ${name}.`,
+    plot: (pointCount, center) =>
+      `Сервер отримав ділянку. Кількість точок: ${pointCount}, центр: ${center}.`,
+    nothingSelected:
+      "Сервер отримав запит, але ні ділянку, ні область не вибрано. Виділіть ділянку на мапі, виберіть область зі списку або введіть щонайменше три точки, наприклад: 49.60, 31.50; 49.60, 31.52; 49.59, 31.52.",
+    noAnalysis: UK_NO_ANALYSIS,
+    unavailable: "Сервер недоступний. Спробуйте ще раз.",
     document: "Аналіз документів поки недоступний: файл не прочитано, не завантажено на сервер і не збережено.",
     hiddenKey:
       "Схоже, у повідомленні є ключ. Його не показано й не збережено. Вводьте ключі лише в поле для API-ключа.",

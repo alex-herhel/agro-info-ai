@@ -5,6 +5,7 @@ import type { Point } from "@/common/types";
 
 import {
   EMPTY_SHAPE,
+  MAX_AREA_POINTS,
   MIN_AREA_POINTS,
   POINT_HIT_RADIUS,
   SOURCE_IDS,
@@ -26,6 +27,10 @@ function isNearPoint(event: MapMouseEvent, point: Point | undefined) {
 }
 
 function getPointError(points: Point[], newPoint: Point): DrawingError | null {
+  if (points.length >= MAX_AREA_POINTS) {
+    return "tooManyPoints";
+  }
+
   if (!isInUkraine(newPoint)) {
     return "outside";
   }

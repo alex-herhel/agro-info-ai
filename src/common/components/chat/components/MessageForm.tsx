@@ -5,6 +5,7 @@ import { useTexts } from "@/common/hooks/useTexts";
 import { Icon } from "@/common/icons/Icon";
 import { buttonPrimaryStyle } from "@/common/styles";
 
+import { MAX_MESSAGE_LENGTH } from "../constants";
 import { useAttachment } from "../hooks/useAttachment";
 import { useFileDrop } from "../hooks/useFileDrop";
 import {
@@ -25,10 +26,11 @@ import { InputHint } from "./InputHint";
 
 type MessageFormProps = {
   isDisabled: boolean;
+  isWaiting: boolean;
   sendMessage: (text: string, attachment: Attachment | null) => void;
 };
 
-export function MessageForm({ isDisabled, sendMessage }: MessageFormProps) {
+export function MessageForm({ isDisabled, isWaiting, sendMessage }: MessageFormProps) {
   const { form, attachment: attachmentTexts, attachmentErrors } = useTexts(CHAT_TEXTS);
   const descriptionId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,10 +54,10 @@ export function MessageForm({ isDisabled, sendMessage }: MessageFormProps) {
   function submitMessage(event: FormEvent) {
     event.preventDefault();
 
-    if (!isDisabled && (text.trim() || attachment)) {
+    if (!isDisabled && !isWaiting && (text.trim() || attachment)) {
       sendMessage(text.trim(), attachment);
       setText("");
-      removeAttachment();
+      removeAndFocus();
     }
   }
 
@@ -79,6 +81,7 @@ export function MessageForm({ isDisabled, sendMessage }: MessageFormProps) {
             aria-label={form.inputLabel}
             aria-describedby={descriptionId}
             autoComplete="off"
+            maxLength={MAX_MESSAGE_LENGTH}
             disabled={isDisabled}
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -87,7 +90,7 @@ export function MessageForm({ isDisabled, sendMessage }: MessageFormProps) {
             {form.staticHint}
           </span>
         </div>
-        <button className={buttonPrimaryStyle} type="submit" disabled={isDisabled}>
+        <button className={buttonPrimaryStyle} type="submit" disabled={isDisabled || isWaiting}>
           <Icon name="send" />
           {form.send}
         </button>
