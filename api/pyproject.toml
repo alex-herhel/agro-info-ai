@@ -1,0 +1,29 @@
+[project]
+name = "agro-info-ai"
+version = "0.1.0"
+description = "JSON API of AgroInfo"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.170.2",
+    "uvicorn>=0.58.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 99
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "ANN201", "ANN202"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN201", "ANN202"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
