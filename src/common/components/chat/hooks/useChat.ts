@@ -62,6 +62,7 @@ export function useChat({ isKeySet, selection, showCoordinates, getOblastName }:
 
     return {
       text: replyTexts.filter(Boolean).join("\n\n"),
+      chartGroup: serverReply?.chartGroup,
       isCounted: serverReply?.isCounted ?? isLocalReplyCounted,
     };
   }
@@ -80,7 +81,7 @@ export function useChat({ isKeySet, selection, showCoordinates, getOblastName }:
 
     const reply = await createReply(text, attachment);
 
-    addMessage({ author: "assistant", text: reply.text });
+    addMessage({ author: "assistant", text: reply.text, chartGroup: reply.chartGroup });
 
     if (reply.isCounted && !isKeySet) {
       setRequestCount((count) => count + 1);

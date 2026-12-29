@@ -4,6 +4,7 @@ import { COORDINATE_DIGITS } from "../constants";
 import { CHAT_TEXTS } from "../texts";
 import type { GetOblastName, Reply, ServerSelection } from "../types";
 
+import { getChartGroup } from "./getChartGroup";
 import { sendChatRequest } from "./sendChatRequest";
 
 function getSelectionText(
@@ -33,11 +34,30 @@ export async function getServerReply(
   language: Language,
   getOblastName: GetOblastName,
 ): Promise<Reply> {
-  try {
-    const selection = await sendChatRequest(request);
+  const { replies, warnings } = CHAT_TEXTS[language];
 
-    return { text: getSelectionText(selection, language, getOblastName), isCounted: true };
+  try {
+    const { blocks } = await sendChatRequest(request);
+    const selectionBlock = blocks.find((block) => block.type === "selection");
+
+    if (!selectionBlock) {
+      return { text: replies.unavailable, isCounted: false };
+    }
+
+    const chartBlocks = blocks.filter((block) => block.type === "chart");
+    const warningCodes = blocks
+      .filter((block) => block.type === "warning")
+      .map((block) => block.code);
+
+    const selectionText = getSelectionText(selectionBlock.selection, language, getOblastName);
+    const warningTexts = warningCodes.map((code) => warnings[code]);
+
+    return {
+      text: [selectionText, ...warningTexts].join("\n\n"),
+      chartGroup: getChartGroup(chartBlocks, language),
+      isCounted: !warningCodes.includes("weather_unavailable"),
+    };
   } catch {
-    return { text: CHAT_TEXTS[language].replies.unavailable, isCounted: false };
+    return { text: replies.unavailable, isCounted: false };
   }
 }

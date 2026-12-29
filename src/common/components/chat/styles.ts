@@ -1,6 +1,6 @@
 import { focusBorderWithinStyle, focusRingStyle, inputStyle } from "@/common/styles";
 
-import type { Message } from "./types";
+import type { Chart, Message } from "./types";
 
 export const chatPanelStyle =
   "flex h-1/2 min-h-0 flex-col gap-3 overflow-y-auto border-t border-stone-200 bg-white p-4 md:h-auto md:w-90 md:border-t-0 md:border-l";
@@ -42,7 +42,7 @@ export const keyIsSetStyle = "flex-1 font-medium text-green-800";
 export const keyErrorStyle = "text-red-700";
 export const keySafetyStyle = "text-xs text-stone-500";
 
-export const messageListStyle = "flex min-h-32 flex-1 flex-col gap-2 overflow-y-auto";
+export const messageListStyle = "relative flex min-h-32 flex-1 flex-col gap-2 overflow-y-auto";
 export const messageItemStyle =
   "grid max-w-[90%] gap-2 rounded-lg px-3 py-2 text-sm wrap-anywhere whitespace-pre-wrap";
 
@@ -52,4 +52,22 @@ const authorAssistantStyle = "self-start bg-stone-100";
 export const authorStyles: Record<Message["author"], string> = {
   user: authorUserStyle,
   assistant: authorAssistantStyle,
+};
+
+export const chartGroupStyle = "grid gap-3 whitespace-normal";
+export const chartFigureStyle = "grid min-w-0 gap-1";
+export const chartTitleStyle = "font-semibold";
+export const chartDetailsStyle = "text-xs text-stone-600";
+export const chartSourceStyle = "text-xs text-stone-600";
+export const chartAreaStyle = "h-32 w-full min-w-0";
+export const chartZeroLineStyle = "[&_line]:stroke-stone-500";
+
+const chartTemperatureStyle = "[&_path]:fill-amber-600";
+const chartPrecipitationStyle = "[&_path]:fill-sky-700";
+const chartFrostStyle = "[&_path]:fill-indigo-500";
+
+export const chartBarStyles: Record<Chart["metric"], string> = {
+  temperature: chartTemperatureStyle,
+  precipitation: chartPrecipitationStyle,
+  frost_days: chartFrostStyle,
 };
