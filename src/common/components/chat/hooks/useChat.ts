@@ -1,66 +1,91 @@
 import { useState } from "react";
 
 import { useLanguage } from "@/common/hooks/useLanguage";
-import type { CoordinatesResult, Point } from "@/common/types";
+import type { CoordinatesResult, Point, Selection } from "@/common/types";
 
 import { API_KEY_PREFIX, REQUEST_LIMIT } from "../constants";
 import { CHAT_TEXTS } from "../texts";
-import type { Attachment, Message, Reply } from "../types";
+import type { Attachment, GetOblastName, Message, Reply } from "../types";
 import { getCoordinates } from "../utils/getCoordinates";
 import { getReply } from "../utils/getReply";
+import { getServerReply } from "../utils/getServerReply";
 
 type ChatOptions = {
   isKeySet: boolean;
+  selection: Selection;
   showCoordinates: (points: Point[]) => CoordinatesResult;
+  getOblastName: GetOblastName;
 };
 
-export function useChat({ isKeySet, showCoordinates }: ChatOptions) {
+export function useChat({ isKeySet, selection, showCoordinates, getOblastName }: ChatOptions) {
   const { language } = useLanguage();
   const [messages, setMessages] = useState<Message[]>([]);
   const [requestCount, setRequestCount] = useState(0);
+  const [isWaiting, setIsWaiting] = useState(false);
 
   const { replies } = CHAT_TEXTS[language];
   const isLocked = !isKeySet && requestCount >= REQUEST_LIMIT;
 
-  function addMessages(newMessages: Omit<Message, "id">[]) {
-    setMessages((current) => [
-      ...current,
-      ...newMessages.map((message, index) => ({ ...message, id: current.length + index })),
-    ]);
+  function addMessage(message: Omit<Message, "id">) {
+    setMessages((current) => [...current, { ...message, id: current.length }]);
   }
 
-  function createReply(text: string, attachment: Attachment | null): Reply {
+  async function requestReply(message: string, messageSelection: Selection) {
+    setIsWaiting(true);
+    const reply = await getServerReply(
+      { message, selection: messageSelection },
+      language,
+      getOblastName,
+    );
+    setIsWaiting(false);
+
+    return reply;
+  }
+
+  async function createReply(text: string, attachment: Attachment | null): Promise<Reply> {
     const points = getCoordinates(text);
-    const reply = points.length > 0 ? getReply(showCoordinates(points), language) : null;
+    const coordinatesResult = points.length > 0 ? showCoordinates(points) : null;
+    const coordinatesReply = coordinatesResult && getReply(coordinatesResult, language);
 
-    if (attachment) {
-      return { text: [reply?.text, replies.document].filter(Boolean).join("\n\n"), isCounted: true };
-    }
+    const isTypedPlot = coordinatesResult?.status === "area";
+    const isForServer = text !== "" && (isTypedPlot || !coordinatesResult);
+    const messageSelection: Selection = isTypedPlot ? { kind: "plot", points } : selection;
+    const serverReply = isForServer ? await requestReply(text, messageSelection) : null;
 
-    return reply ?? { text: replies.noCoordinates, isCounted: true };
+    const replyTexts = [
+      coordinatesReply?.text,
+      serverReply?.text,
+      serverReply?.isCounted && !coordinatesReply && replies.noAnalysis,
+      attachment && replies.document,
+    ];
+    const isLocalReplyCounted = attachment !== null || Boolean(coordinatesReply?.isCounted);
+
+    return {
+      text: replyTexts.filter(Boolean).join("\n\n"),
+      isCounted: serverReply?.isCounted ?? isLocalReplyCounted,
+    };
   }
 
-  function sendMessage(text: string, attachment: Attachment | null) {
-    if (isLocked) {
+  async function sendMessage(text: string, attachment: Attachment | null) {
+    if (isLocked || isWaiting) {
       return;
     }
 
     if ([text, attachment?.name].some((value) => value?.includes(API_KEY_PREFIX))) {
-      addMessages([{ author: "assistant", text: replies.hiddenKey }]);
+      addMessage({ author: "assistant", text: replies.hiddenKey });
       return;
     }
 
-    const reply = createReply(text, attachment);
+    addMessage({ author: "user", text, attachment });
 
-    addMessages([
-      { author: "user", text, attachment },
-      { author: "assistant", text: reply.text },
-    ]);
+    const reply = await createReply(text, attachment);
+
+    addMessage({ author: "assistant", text: reply.text });
 
     if (reply.isCounted && !isKeySet) {
       setRequestCount((count) => count + 1);
     }
   }
 
-  return { messages, requestCount, isLocked, sendMessage };
+  return { messages, requestCount, isLocked, isWaiting, sendMessage };
 }

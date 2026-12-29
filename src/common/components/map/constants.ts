@@ -26,6 +26,7 @@ export const OBLAST_FIT_OPTIONS = { padding: 40, duration: FLIGHT_DURATION };
 
 export const POINT_HIT_RADIUS = 12;
 export const MIN_AREA_POINTS = 3;
+export const MAX_AREA_POINTS = 1000;
 export const MIN_AREA_HECTARES = 0.01;
 export const EARTH_RADIUS_METERS = 6371008.8;
 export const SQUARE_METERS_IN_HECTARE = 10_000;

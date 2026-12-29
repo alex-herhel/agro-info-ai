@@ -1,5 +1,11 @@
 export const REQUEST_LIMIT = 2;
 
+export const CHAT_API_PATH = "/api/chat";
+export const CHAT_API_TIMEOUT = 10_000;
+/** The server refuses longer messages. */
+export const MAX_MESSAGE_LENGTH = 4000;
+export const COORDINATE_DIGITS = 4;
+
 export const COORDINATE_PAIR = /(?<![\d.])(-?\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)(?![\d.])/g;
 
 export const API_KEY_PREFIX = "sk-ant-";

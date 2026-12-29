@@ -4,6 +4,7 @@ import type { CoordinatesResult, Point } from "@/common/types";
 import { MIN_AREA_POINTS } from "../constants";
 import { isInUkraine } from "../utils/boundaries";
 import { getHectares, isValidArea } from "../utils/geometry";
+import { getSelection } from "../utils/selection";
 
 import { useDrawing } from "./useDrawing";
 import { useMap } from "./useMap";
@@ -58,6 +59,7 @@ export function useAgroMap() {
     oblastCode,
     selectOblast,
     shape,
+    selection: getSelection(shape, oblastCode),
     isDrawing,
     drawingError,
     eraseShape,

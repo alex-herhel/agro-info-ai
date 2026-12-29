@@ -36,7 +36,7 @@ export type TerrainCheck = {
   detail: TerrainDetail;
 };
 
-export type DrawingError = "outside" | "crossing" | "closing" | "tooFewPoints";
+export type DrawingError = "outside" | "crossing" | "closing" | "tooFewPoints" | "tooManyPoints";
 
 export type OblastOption = { code: string; name: string };
 
