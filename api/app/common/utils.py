@@ -1,9 +1,10 @@
+import logging
 from http import HTTPStatus
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-from .constants import ErrorMediaType
+from .constants import LIBRARY_LOGGER_NAMES, ErrorMediaType
 
 
 def update_openapi_error_media_type(app: FastAPI) -> None:
@@ -28,3 +29,8 @@ def update_openapi_error_media_type(app: FastAPI) -> None:
         return schema
 
     app.openapi = get_schema
+
+
+def update_library_log_levels() -> None:
+    for name in LIBRARY_LOGGER_NAMES:
+        logging.getLogger(name).setLevel(logging.WARNING)

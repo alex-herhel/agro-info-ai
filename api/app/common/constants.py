@@ -8,6 +8,11 @@ SERVICE_NAME = "agro-info-ai"
 LOGGER_NAME = "uvicorn.error"
 UNEXPECTED_ERROR_LOG = "Unexpected error: %s\n%s"
 
+# Below the warning level these libraries log addresses and messages with coordinates.
+LIBRARY_LOGGER_NAMES = ["httpx", "httpcore", "httpx2", "httpcore2", "mcp"]
+
+MONTHS_IN_YEAR = 12
+
 
 class ErrorType(StrEnum):
     BLANK = "about:blank"
