@@ -1,5 +1,5 @@
 import { useTexts } from "@/common/hooks/useTexts";
-import type { CoordinatesResult, Point } from "@/common/types";
+import type { CoordinatesResult, MapSelection, Point } from "@/common/types";
 
 import { useApiKey } from "../hooks/useApiKey";
 import { useChat } from "../hooks/useChat";
@@ -13,13 +13,18 @@ import { MessageList } from "./MessageList";
 
 type ChatPanelProps = {
   isMapReady: boolean;
+  selection: MapSelection;
   showCoordinates: (points: Point[]) => CoordinatesResult;
 };
 
-export function ChatPanel({ isMapReady, showCoordinates }: ChatPanelProps) {
+export function ChatPanel({ isMapReady, selection, showCoordinates }: ChatPanelProps) {
   const texts = useTexts(CHAT_TEXTS);
   const { isKeySet, keyError, saveKey, forgetKey } = useApiKey();
-  const { messages, requestCount, isLocked, sendMessage } = useChat({ isKeySet, showCoordinates });
+  const { messages, requestCount, isLocked, sendMessage } = useChat({
+    isKeySet,
+    selection,
+    showCoordinates,
+  });
 
   return (
     <aside className={chatPanelStyle} aria-label={texts.title}>
@@ -28,7 +33,11 @@ export function ChatPanel({ isMapReady, showCoordinates }: ChatPanelProps) {
       <ApiKeyField isKeySet={isKeySet} keyError={keyError} saveKey={saveKey} forgetKey={forgetKey} />
       <MessageList messages={messages} />
       {isLocked && <p className={chatLockedStyle}>{texts.locked}</p>}
-      <MessageForm isDisabled={!isMapReady || isLocked} sendMessage={sendMessage} />
+      <MessageForm
+        isDisabled={!isMapReady || isLocked}
+        selection={selection}
+        sendMessage={sendMessage}
+      />
     </aside>
   );
 }

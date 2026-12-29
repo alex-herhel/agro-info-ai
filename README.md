@@ -73,6 +73,10 @@ A click or a key opens the list. Arrows, Home, End and letters move in it, Enter
 ## Chat
 
 - Type coordinates (latitude first, at least three points for a plot) or attach one document with the plus button or by dropping it on the message field.
+- The plot and the oblast selected on the map are shown above the message field and go with the next message. A sent message keeps them as they were at that moment. An unfinished drawing is not included, and one or two points are shown as points, not as a plot.
+- Coordinates in a message replace the plot and clear the oblast. If they are refused, the message goes without a plot.
+- Text or a file is needed to send: a plot alone is not enough.
+- The reply confirms what was received from the map. There is no analysis yet, and nothing leaves the tab.
 - Allowed files: PDF, DOC, DOCX, TXT, CSV, GeoJSON, KML, PNG, JPG and WebP, up to 10 MB. The type is checked by the file extension only.
 - Documents are not analysed yet. The app keeps only the name and the size of the file, in the memory of the tab, and never reads, uploads or stores its content.
 - Every message with a file counts towards the limit of two requests.

@@ -26,7 +26,11 @@ export default function HomePage() {
           <Toolbar agroMap={agroMap} />
           <main className={pageMainStyle}>
             <MapView agroMap={agroMap} />
-            <ChatPanel isMapReady={agroMap.isReady} showCoordinates={agroMap.showCoordinates} />
+            <ChatPanel
+              isMapReady={agroMap.isReady}
+              selection={agroMap.selection}
+              showCoordinates={agroMap.showCoordinates}
+            />
           </main>
         </div>
         {tour.stepIndex !== null && <TourLayer tour={tour} stepIndex={tour.stepIndex} />}

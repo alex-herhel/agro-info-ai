@@ -19,6 +19,11 @@ const EN_TEXTS = {
     kilobytes: "KB",
     megabytes: "MB",
   },
+  selection: {
+    label: "Selected on the map",
+    area: (hectares: string, count: number) => `Plot: ${hectares} ha, points: ${count}`,
+    markers: (count: number) => `Points on the map: ${count}`,
+  },
   attachmentErrors: {
     tooMany: "Attach one file at a time.",
     type: "This file type is not supported. Use PDF, DOC, DOCX, TXT, CSV, GeoJSON, KML, PNG, JPG or WebP.",
@@ -46,6 +51,11 @@ const EN_TEXTS = {
     area: (hectares: string) =>
       `The plot is selected on the map, its area is ${hectares} ha. ${EN_NO_ANALYSIS}`,
     markers: `The points are marked on the map. A plot needs at least three points. ${EN_NO_ANALYSIS}`,
+    receivedArea: (hectares: string) => `I received the plot from the map, its area is ${hectares} ha.`,
+    receivedMarkers: (count: number) =>
+      `I received the points from the map: ${count}. A plot needs at least three points.`,
+    receivedOblast: (name: string) => `I received the selected oblast: ${name}.`,
+    noAnalysis: EN_NO_ANALYSIS,
     outside:
       "Some points are outside Ukraine, so the plot was not selected. Check the order: latitude first, then longitude, with a dot for decimals.",
     invalid:
@@ -75,6 +85,11 @@ const UK_TEXTS: ChatTexts = {
     kilobytes: "КБ",
     megabytes: "МБ",
   },
+  selection: {
+    label: "Вибрано на мапі",
+    area: (hectares, count) => `Ділянка: ${hectares} га, точок: ${count}`,
+    markers: (count) => `Точок на мапі: ${count}`,
+  },
   attachmentErrors: {
     tooMany: "Прикріплюйте по одному файлу.",
     type: "Цей тип файлу не підтримується. Підійдуть PDF, DOC, DOCX, TXT, CSV, GeoJSON, KML, PNG, JPG або WebP.",
@@ -101,6 +116,11 @@ const UK_TEXTS: ChatTexts = {
   replies: {
     area: (hectares) => `Ділянку виділено на мапі, її площа — ${hectares} га. ${UK_NO_ANALYSIS}`,
     markers: `Точки позначено на мапі. Для ділянки потрібно щонайменше три точки. ${UK_NO_ANALYSIS}`,
+    receivedArea: (hectares) => `Ділянку з мапи отримано, її площа — ${hectares} га.`,
+    receivedMarkers: (count) =>
+      `Точки з мапи отримано: ${count}. Для ділянки потрібно щонайменше три точки.`,
+    receivedOblast: (name) => `Вибрану область отримано: ${name}.`,
+    noAnalysis: UK_NO_ANALYSIS,
     outside:
       "Деякі точки розташовані за межами України, тому ділянку не виділено. Перевірте порядок: спочатку широта, потім довгота, дробова частина — через крапку.",
     invalid:

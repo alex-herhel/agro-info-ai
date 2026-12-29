@@ -4,6 +4,7 @@ import type { CoordinatesResult, Point } from "@/common/types";
 import { MIN_AREA_POINTS } from "../constants";
 import { isInUkraine } from "../utils/boundaries";
 import { getHectares, isValidArea } from "../utils/geometry";
+import { getMapSelection } from "../utils/selection";
 
 import { useDrawing } from "./useDrawing";
 import { useMap } from "./useMap";
@@ -46,7 +47,10 @@ export function useAgroMap() {
     clearOblast();
     showShape(isArea ? "area" : "markers", points);
 
-    return isArea ? { status: "area", hectares: getHectares(points) } : { status: "markers" };
+    // The new shape is in the state only after the next render, so the chat gets it from here.
+    return isArea
+      ? { status: "area", plot: { kind: "area", points }, hectares: getHectares(points) }
+      : { status: "markers", plot: { kind: "markers", points } };
   }
 
   return {
@@ -58,6 +62,7 @@ export function useAgroMap() {
     oblastCode,
     selectOblast,
     shape,
+    selection: getMapSelection(shape, oblastCode, language),
     isDrawing,
     drawingError,
     eraseShape,

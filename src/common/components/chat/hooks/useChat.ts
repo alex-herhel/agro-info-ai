@@ -1,20 +1,22 @@
 import { useState } from "react";
 
 import { useLanguage } from "@/common/hooks/useLanguage";
-import type { CoordinatesResult, Point } from "@/common/types";
+import type { CoordinatesResult, MapSelection, Point } from "@/common/types";
 
 import { API_KEY_PREFIX, REQUEST_LIMIT } from "../constants";
 import { CHAT_TEXTS } from "../texts";
-import type { Attachment, Message, Reply } from "../types";
+import type { Attachment, Message, SentSelection } from "../types";
 import { getCoordinates } from "../utils/getCoordinates";
 import { getReply } from "../utils/getReply";
+import { getSentSelection } from "../utils/getSentSelection";
 
 type ChatOptions = {
   isKeySet: boolean;
+  selection: MapSelection;
   showCoordinates: (points: Point[]) => CoordinatesResult;
 };
 
-export function useChat({ isKeySet, showCoordinates }: ChatOptions) {
+export function useChat({ isKeySet, selection, showCoordinates }: ChatOptions) {
   const { language } = useLanguage();
   const [messages, setMessages] = useState<Message[]>([]);
   const [requestCount, setRequestCount] = useState(0);
@@ -29,17 +31,6 @@ export function useChat({ isKeySet, showCoordinates }: ChatOptions) {
     ]);
   }
 
-  function createReply(text: string, attachment: Attachment | null): Reply {
-    const points = getCoordinates(text);
-    const reply = points.length > 0 ? getReply(showCoordinates(points), language) : null;
-
-    if (attachment) {
-      return { text: [reply?.text, replies.document].filter(Boolean).join("\n\n"), isCounted: true };
-    }
-
-    return reply ?? { text: replies.noCoordinates, isCounted: true };
-  }
-
   function sendMessage(text: string, attachment: Attachment | null) {
     if (isLocked) {
       return;
@@ -50,10 +41,13 @@ export function useChat({ isKeySet, showCoordinates }: ChatOptions) {
       return;
     }
 
-    const reply = createReply(text, attachment);
+    const points = getCoordinates(text);
+    const result = points.length > 0 ? showCoordinates(points) : null;
+    const sentSelection: SentSelection = { ...getSentSelection(selection, result), language };
+    const reply = getReply({ result, selection: sentSelection, attachment });
 
     addMessages([
-      { author: "user", text, attachment },
+      { author: "user", text, attachment, selection: sentSelection },
       { author: "assistant", text: reply.text },
     ]);
 

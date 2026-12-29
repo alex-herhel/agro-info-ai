@@ -30,6 +30,14 @@ export const attachmentSizeStyle = "shrink-0 text-xs text-stone-500";
 export const attachmentRemoveStyle = `${iconButtonStyle} size-6`;
 export const attachmentAttachStyle = `${iconButtonStyle} size-9`;
 
+export const selectionRowStyle = "flex min-w-0 flex-wrap gap-1.5";
+const selectionChipStyle =
+  "flex items-center gap-1 rounded-md border border-green-200 bg-green-50 px-1.5 py-1 text-xs text-green-900";
+export const selectionPlotStyle = `${selectionChipStyle} max-w-full shrink-0`;
+/** Takes the rest of the line. The name is cut before the row wraps. */
+export const selectionOblastStyle = `${selectionChipStyle} max-w-max min-w-0 grow basis-24`;
+export const selectionTextStyle = "min-w-0 truncate";
+
 export const noticeContainerStyle =
   "grid gap-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950";
 export const noticeTitleStyle = "font-semibold";

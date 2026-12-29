@@ -1,9 +1,10 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 
 import { TOUR_TARGETS } from "@/common/constants";
-import { useTexts } from "@/common/hooks/useTexts";
+import { useLanguage } from "@/common/hooks/useLanguage";
 import { Icon } from "@/common/icons/Icon";
 import { buttonPrimaryStyle } from "@/common/styles";
+import type { MapSelection } from "@/common/types";
 
 import { useAttachment } from "../hooks/useAttachment";
 import { useFileDrop } from "../hooks/useFileDrop";
@@ -22,14 +23,17 @@ import type { Attachment } from "../types";
 import { AttachButton } from "./AttachButton";
 import { AttachmentChip } from "./AttachmentChip";
 import { InputHint } from "./InputHint";
+import { SelectionChips } from "./SelectionChips";
 
 type MessageFormProps = {
   isDisabled: boolean;
+  selection: MapSelection;
   sendMessage: (text: string, attachment: Attachment | null) => void;
 };
 
-export function MessageForm({ isDisabled, sendMessage }: MessageFormProps) {
-  const { form, attachment: attachmentTexts, attachmentErrors } = useTexts(CHAT_TEXTS);
+export function MessageForm({ isDisabled, selection, sendMessage }: MessageFormProps) {
+  const { language } = useLanguage();
+  const { form, attachment: attachmentTexts, attachmentErrors } = CHAT_TEXTS[language];
   const descriptionId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
@@ -68,6 +72,7 @@ export function MessageForm({ isDisabled, sendMessage }: MessageFormProps) {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
+      <SelectionChips selection={selection} language={language} />
       {attachment && <AttachmentChip attachment={attachment} removeAttachment={removeAndFocus} />}
       <div className={composerRowStyle}>
         <AttachButton isDisabled={isDisabled} attachFile={attachAndFocus} />
