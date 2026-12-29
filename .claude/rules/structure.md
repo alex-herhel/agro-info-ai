@@ -17,6 +17,15 @@ api/
       services/         logic that knows nothing about HTTP
       schemas/          request and response models, constants.py
       responses/        serializers.py
+    mcp_server/         the climate server (MCP), a separate process
+      main.py           creates the MCP server
+      tools.py          the tools that MCP clients see
+      climate.py        the climate of a point and its cache
+      open_meteo.py     requests to Open-Meteo
+      metrics.py        monthly values from daily weather
+      schemas.py        models of the Open-Meteo answer
+      errors.py
+      constants.py
   tests/modules/<name>/
 src/
   app/                  the page, the layout, their styles and icon.svg (tab icon and logo)
@@ -50,6 +59,7 @@ src/
 
 - `routers/api_router.py` holds only the router object and its route handlers. Route paths are written directly in the `@router` decorators.
 - `services/` knows nothing about HTTP.
+- The chat reaches `mcp_server/` only through its `services/`. Models used by both servers live in `common/models.py`.
 - Constants live in a `constants.py` next to the code that uses them.
 - Function names start with a verb: `get_` if the function returns a value, `create_`, `update_` and so on if it performs an action. Functions registered as error handlers are named `handle_...`.
 - Errors are `application/problem+json` and never repeat the input. Request bodies and coordinates are never logged.
@@ -70,5 +80,5 @@ src/
 
 - An icon is a component in `src/common/icons/`. Its path and view box are in `constants.ts` of that folder.
 - `Icon` draws the simple 16x16 icons by name. An icon with its own size or animation is a separate component that takes `className`, such as `ChevronIcon` and `HandIcon`.
-- Inline `<svg>` is not written in other components.
+- Inline `<svg>` is not written in other components. Exception: the SVG of a chart comes from Recharts.
 - `src/app/icon.svg` stays in `src/app/`: Next.js uses it as the tab icon.
