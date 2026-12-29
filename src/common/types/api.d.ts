@@ -32,6 +32,33 @@ export interface components {
             /** Longitude */
             longitude: number;
         };
+        /** ChartBlock */
+        ChartBlock: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "chart";
+            metric: components["schemas"]["ChartMetric"];
+            /** Series */
+            series: components["schemas"]["ChartSeries"][];
+        };
+        /**
+         * ChartMetric
+         * @enum {string}
+         */
+        ChartMetric: "temperature" | "precipitation" | "frost_days";
+        /** ChartSeries */
+        ChartSeries: {
+            /** Monthly */
+            monthly: number[];
+            /** Annual */
+            annual: number;
+            /** From Year */
+            from_year: number;
+            /** To Year */
+            to_year: number;
+        };
         /** ChatRequest */
         ChatRequest: {
             /** Message */
@@ -42,7 +69,7 @@ export interface components {
         /** ChatResponse */
         ChatResponse: {
             /** Blocks */
-            blocks: components["schemas"]["SelectionBlock"][];
+            blocks: (components["schemas"]["SelectionBlock"] | components["schemas"]["ChartBlock"] | components["schemas"]["WarningBlock"])[];
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -116,13 +143,27 @@ export interface components {
         /** SelectionBlock */
         SelectionBlock: {
             /**
-             * Type
-             * @constant
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
             type: "selection";
             /** Selection */
             selection: (components["schemas"]["SelectedPlot"] | components["schemas"]["SelectedOblast"]) | null;
         };
+        /** WarningBlock */
+        WarningBlock: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "warning";
+            code: components["schemas"]["WarningCode"];
+        };
+        /**
+         * WarningCode
+         * @enum {string}
+         */
+        WarningCode: "oblast_single_point" | "large_plot" | "weather_unavailable";
     };
     responses: never;
     parameters: never;

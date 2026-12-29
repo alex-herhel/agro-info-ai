@@ -43,6 +43,29 @@ const EN_TEXTS = {
     format: "This does not look like an Anthropic API key: it should start with sk-ant-.",
     loginToken: "This is a Claude Code login token. You need an API key from the Anthropic Console.",
   },
+  charts: {
+    titles: {
+      temperature: "Mean temperature, °C",
+      precipitation: "Precipitation, mm",
+      frost_days: "Frost days",
+    },
+    years: (fromYear: number, toYear: number) => `Average for ${fromYear}–${toYear}`,
+    annual: {
+      temperature: (value: string) => `${value} °C per year on average`,
+      precipitation: (value: string) => `${value} mm per year`,
+      frost_days: (value: string) => `${value} days per year`,
+    },
+    source:
+      "Approximate data from Open-Meteo.com (ERA5-Land and ERA5): the grid step is about 11 km for temperature and 25 km for precipitation. A frost day is a day when the air at a height of 2 m is below 0 °C.",
+  },
+  warnings: {
+    oblast_single_point:
+      "The weather is shown for one point of the oblast. In other parts of it the numbers can differ.",
+    large_plot:
+      "The plot is more than about 20 km across. The weather is shown for its center, at the edges the numbers can differ.",
+    weather_unavailable:
+      "Weather data is unavailable now. This request is not counted, try again later.",
+  },
   replies: {
     area: (hectares: string) =>
       `The plot is selected on the map, its area is ${hectares} ha. ${EN_NO_ANALYSIS}`,
@@ -105,6 +128,29 @@ const UK_TEXTS: ChatTexts = {
   keyErrors: {
     format: "Це не схоже на API-ключ Anthropic: він має починатися з sk-ant-.",
     loginToken: "Це токен входу в Claude Code. Потрібен API-ключ з Anthropic Console.",
+  },
+  charts: {
+    titles: {
+      temperature: "Середня температура, °C",
+      precipitation: "Опади, мм",
+      frost_days: "Дні з морозом",
+    },
+    years: (fromYear, toYear) => `Середнє за ${fromYear}–${toYear} роки`,
+    annual: {
+      temperature: (value) => `У середньому за рік: ${value} °C`,
+      precipitation: (value) => `За рік: ${value} мм`,
+      frost_days: (value) => `Днів за рік: ${value}`,
+    },
+    source:
+      "Приблизні дані Open-Meteo.com (ERA5-Land та ERA5): крок сітки — близько 11 км для температури та 25 км для опадів. День з морозом — це день, коли температура повітря на висоті 2 м опускається нижче 0 °C.",
+  },
+  warnings: {
+    oblast_single_point:
+      "Погоду показано для однієї точки області. В інших її частинах показники можуть відрізнятися.",
+    large_plot:
+      "Розмір ділянки перевищує приблизно 20 км. Погоду показано для її центру, на краях показники можуть відрізнятися.",
+    weather_unavailable:
+      "Дані про погоду зараз недоступні. Цей запит не враховано, спробуйте пізніше.",
   },
   replies: {
     area: (hectares) => `Ділянку виділено на мапі, її площа — ${hectares} га. ${UK_NO_ANALYSIS}`,
