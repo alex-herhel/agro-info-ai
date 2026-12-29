@@ -21,6 +21,18 @@ class LatitudeRange:
     MAX = 52.38
 
 
+class ChartMetric(StrEnum):
+    TEMPERATURE = "temperature"
+    PRECIPITATION = "precipitation"
+    FROST_DAYS = "frost_days"
+
+
+class WarningCode(StrEnum):
+    OBLAST_SINGLE_POINT = "oblast_single_point"
+    LARGE_PLOT = "large_plot"
+    WEATHER_UNAVAILABLE = "weather_unavailable"
+
+
 class OblastCode(StrEnum):
     VINNYTSIA = "UA-05"
     VOLYN = "UA-07"

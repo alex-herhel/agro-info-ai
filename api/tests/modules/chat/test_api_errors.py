@@ -2,6 +2,7 @@ import logging
 
 import pytest
 from constants_chat import CHAT_URL, PLOT, POINTS, SECRET, UNKNOWN_URL
+from constants_climate import ROUNDED_LATITUDE, ROUNDED_LONGITUDE, WEATHER_FAILURES
 from constants_errors import (
     BROKEN_BODIES,
     INVALID_MESSAGES,
@@ -11,9 +12,10 @@ from constants_errors import (
     NON_FINITE_NUMBERS,
 )
 from fastapi.testclient import TestClient
-from helpers_chat import check_problem, send_message
+from helpers_chat import check_problem, get_warnings, send_message
 
 from app.main import create_app
+from app.mcp_server import climate
 from app.modules.chat.services import selection as selection_service
 
 
@@ -114,3 +116,30 @@ def test_message_and_coordinates_are_not_logged(client, caplog, capfd):
     output = caplog.text + "".join(capfd.readouterr())
     assert SECRET not in output
     assert str(POINTS[0][0]) not in output
+
+
+@pytest.mark.parametrize("failure", WEATHER_FAILURES)
+def test_weather_failure_is_logged_without_the_point(client, open_meteo, caplog, capfd, failure):
+    caplog.set_level(logging.DEBUG)
+    open_meteo.failure = failure
+
+    response = send_message(client, PLOT, message=SECRET)
+
+    output = caplog.text + "".join(capfd.readouterr())
+    assert get_warnings(response) == ["weather_unavailable"]
+    assert "The Open-Meteo request failed" in output
+    assert SECRET not in output
+    assert str(ROUNDED_LATITUDE) not in output
+    assert str(ROUNDED_LONGITUDE) not in output
+
+
+def test_unexpected_climate_failure_is_logged_without_the_point(client, monkeypatch, caplog):
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setattr(climate, "get_climate_metrics", raise_unexpected_error)
+
+    response = send_message(client, PLOT)
+
+    assert get_warnings(response) == ["weather_unavailable"]
+    assert "RuntimeError" in caplog.text
+    assert SECRET not in caplog.text
+    assert str(ROUNDED_LATITUDE) not in caplog.text

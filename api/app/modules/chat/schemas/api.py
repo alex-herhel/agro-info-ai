@@ -2,7 +2,16 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from .constants import LatitudeRange, LongitudeRange, MessageLength, OblastCode, PlotPoints
+from ....common.models import ClimateMetric
+from .constants import (
+    ChartMetric,
+    LatitudeRange,
+    LongitudeRange,
+    MessageLength,
+    OblastCode,
+    PlotPoints,
+    WarningCode,
+)
 
 Message = Annotated[
     str,
@@ -68,5 +77,24 @@ class SelectionBlock(BaseModel):
     selection: SelectedArea | None
 
 
+class ChartSeries(ClimateMetric):
+    from_year: int
+    to_year: int
+
+
+class ChartBlock(BaseModel):
+    type: Literal["chart"]
+    metric: ChartMetric
+    series: list[ChartSeries]
+
+
+class WarningBlock(BaseModel):
+    type: Literal["warning"]
+    code: WarningCode
+
+
+Block = Annotated[SelectionBlock | ChartBlock | WarningBlock, Field(discriminator="type")]
+
+
 class ChatResponse(BaseModel):
-    blocks: list[SelectionBlock]
+    blocks: list[Block]
