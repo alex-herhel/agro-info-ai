@@ -1,0 +1,2 @@
+class WeatherUnavailableError(Exception):
+    pass
