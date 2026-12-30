@@ -57,16 +57,26 @@ def get_requests_left(visitor: Visitor) -> int:
     return max(get_settings().request_limit - request_count, 0)
 
 
-def check_limits(store: UsageStore, visitor: Visitor, period: Period) -> None:
+# Whether one more request fits in the daily and the monthly spending limit.
+def get_has_budget(store: UsageStore, period: Period) -> bool:
     settings = get_settings()
-
-    if store.get_request_count(visitor, period.month) >= settings.request_limit:
-        raise ChatRefusedError(WarningCode.NO_REQUESTS_LEFT)
 
     has_month_budget = store.get_month_usd(period.month) + RESERVED_USD <= settings.monthly_cap_usd
     has_day_budget = store.get_day_usd(period.day) + RESERVED_USD <= settings.daily_cap_usd
 
-    if not has_month_budget or not has_day_budget:
+    return has_month_budget and has_day_budget
+
+
+def get_is_budget_reached() -> bool:
+    with open_usage_store(is_read_only=True) as store:
+        return not get_has_budget(store, get_current_period())
+
+
+def check_limits(store: UsageStore, visitor: Visitor, period: Period) -> None:
+    if store.get_request_count(visitor, period.month) >= get_settings().request_limit:
+        raise ChatRefusedError(WarningCode.NO_REQUESTS_LEFT)
+
+    if not get_has_budget(store, period):
         raise ChatRefusedError(WarningCode.BUDGET_REACHED)
 
 
@@ -87,10 +97,11 @@ def reserve_request(visitor: Visitor) -> int:
 
 
 # Replaces the held price with the real one. If the visitor left, `reply` has only the finished
-# steps, and `unfinished_step` is the step that was running.
-def settle_request(request_id: int, reply: Reply, unfinished_step: StepName | None) -> None:
+# steps, and `unfinished_step` is the step that was running. Returns whether the request stays
+# counted.
+def settle_request(request_id: int, reply: Reply, unfinished_step: StepName | None) -> bool:
     if reply.is_cost_unknown:
-        return
+        return True
 
     usd = get_total_usd(reply.cost_steps) + UNFINISHED_STEP_USD.get(unfinished_step, 0)
 
@@ -104,3 +115,7 @@ def settle_request(request_id: int, reply: Reply, unfinished_step: StepName | No
     # The request stays counted at the held price.
     except sqlite3.Error as error:
         logger.error(USAGE_FAILURE_LOG, type(error).__name__)
+
+        return True
+
+    return usd > 0

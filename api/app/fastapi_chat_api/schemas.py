@@ -34,10 +34,12 @@ class ChatRequest(BaseModel):
     language: Language = Language.ENGLISH
 
 
-# How many requests the visitor has in all and how many are left.
+# How many requests the visitor has in all and how many are left. About the spending limit it says
+# only yes or no: the amounts never leave the server.
 class RequestLimit(BaseModel):
     total: int
     left: int
+    is_budget_reached: bool
 
 
 class ChartBlock(BaseModel):
@@ -87,6 +89,8 @@ class DeltaEvent(BaseModel):
 class ResultEvent(BaseModel):
     type: Literal["result"]
     blocks: list[Block]
+    # Whether this message was taken from the visitor's requests.
+    is_counted: bool
 
 
 ChatEvent = Annotated[StageEvent | DeltaEvent | ResultEvent, Field(discriminator="type")]

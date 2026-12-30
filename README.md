@@ -1,10 +1,43 @@
 # AgroInfo
 
-A map of Ukraine where you draw a plot of land and ask a question about it in the chat. AI judges how the last 5 years of weather there suit farming, for example a crop, and shows weather charts. There is no analysis of soil type or relief yet.
+A map of Ukraine where you draw a plot of land and ask a question about it in the chat. AI judges how the last 5 years of weather there suit farming, for example a crop, and shows weather charts.
 
-This is a demo: each visitor has a limited number of requests, paid by the owner of the app.
+**Live demo:** not hosted yet, the link will be here.
+
+![The map with a plot in Poltava Oblast and the prepared example answer in the chat](docs/images/app.png)
+
+The screenshot shows the prepared example answer, which the chat opens without a request to the server.
+
+This is a demo: each visitor has a limited number of requests, paid by the owner of the app. There is no analysis of soil type or relief.
 
 Stack: Next.js, TypeScript, Tailwind CSS, MapLibre GL, Recharts. Server: Python, FastAPI, MCP, LangGraph, Claude.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser -->|page, question and plot| Next[Next.js web app]
+  Browser -->|map tiles| Maps[OpenFreeMap, EOX]
+  Next -->|/api| API[API: FastAPI, LangGraph]
+  API -->|question, monthly weather| Anthropic[Anthropic: Claude]
+  API -->|center of the plot, MCP| Climate[Climate server: MCP]
+  Climate -->|rounded point| Meteo[Open-Meteo]
+  API --- Usage[(SQLite: counters)]
+```
+
+## Decisions and trade-offs
+
+- Code prepares the real weather data and the charts; the model only judges the numbers it gets. The text of its answer is not checked by code.
+- There are two model calls: a cheap check of the question first, then the answer. A question off topic stops before the weather and the second call.
+- The model never gets the coordinates of the plot. The weather service gets only its center, rounded to 0.1°, so the numbers are regional, not those of one field.
+- Requests per visitor and the spending of the whole demo are limited on the server. If the counters fail, nobody gets an answer: the budget matters more than availability.
+- The counters are in SQLite and the API is one process. That is enough for a demo and needs no separate database, but it does not scale to several machines.
+- The weather comes through a separate MCP server. It is one more process to run, but the source of the data can change without a change in the chat.
+- There are no automated tests yet. The chat is checked by hand with a fake model, without a key and without cost.
+
+## License
+
+The code is published for reference. No licence is granted; third-party data and map services keep their own terms.
 
 ## Run
 
@@ -64,14 +97,16 @@ The server looks for the climate server at `http://127.0.0.1:8002/mcp`. To use a
 - `api/` - the server and the climate server, described in [its README](api/README.md)
 - `api/scripts/fake_chat/` - the server with a fake model, for checks without a key
 - `scripts/api-types/` - generates the API types of the web app
-- `src/app/` - the page and the layout
+- `src/app/` - the pages (the map with the chat, and `/about`) and the layout
 - `src/common/components/map/` - the map, the toolbar and the status panel
-- `src/common/components/chat/` - the chat, the climate charts and the request counter
+- `src/common/components/chat/` - the chat, the climate charts, the request counter and the prepared example answer
+- `src/common/components/about/` - the page about the demo and privacy
 - `src/common/components/header/`, `src/common/components/footer/` - the header with the language switch, the footer with data sources
 - `src/common/components/tour/` - the tour with Kolos
 - `src/common/components/<name>/` - each folder holds the components, hooks, utils, types, constants and data of one part of the page, its texts in every language (`texts.ts`) and its styles (`styles.ts`)
 - `src/common/icons/` - the icon components and their paths
 - the other folders in `src/common/` - code used by several parts of the page, including the current language
+- `docs/images/` - the picture for this file
 - `public/mascot/kolos.webp` - the picture of Kolos, generated for this project by its owner
 - `src/app/icon.svg` - the logo, used both as the tab icon and in the header
 - `src/proxy.ts` - Content-Security-Policy; the other security headers are in `next.config.ts`
@@ -136,7 +171,7 @@ A click or a key opens the list. Arrows, Home, End and letters move in it, Enter
 - A message is at most 4000 characters.
 - Then the server handles the question in three steps, and the chat shows the current one: "Checking the question…", "Getting the weather…", "Thinking…". With reduced motion the dots stand still.
   1. A model says whether the question is about farming, plants or weather. If not, the chat explains what it can answer, and nothing else is done.
-  2. The server gets the weather of the plot. This can take up to about 20 seconds for a new point.
+  2. The server gets the weather of the plot. This can take up to about 20 seconds for a new point; after a few seconds the chat says so.
   3. A model writes the answer and chooses up to four charts out of seven: mean and lowest temperature, precipitation, frost days, hot days, days with snow and topsoil moisture. They show the same numbers that the model got.
 - The model judges the weather for the question: it can say that a crop suits it, is risky or does not suit it. If the question names no crop, the answer describes the conditions. The answer is an opinion of the model, not a forecast and not an agronomic norm, and can differ when the same question is asked again. A note under it says which years were judged and that soil was not considered.
 - A chart shows one year by month, the latest one at first, with a line of the five-year average of each month; a list above each chart switches its year. A year counts as full 7 days after its end.
@@ -148,6 +183,9 @@ A click or a key opens the list. Arrows, Home, End and letters move in it, Enter
 - The button next to the chat title opens the chat over the whole page between the header and the footer; the same button or Escape closes it. There the charts are larger, one under another. The map stays as it was. Starting the tour closes the full page chat.
 - The demo notice and the messages scroll together. The title and the message field stay in place.
 - Each question is answered on its own, without the earlier messages.
+- If a reply has no AI answer, the question goes back to the message field, unless a new one is already typed there. The reply says whether the request was counted; if the server did not reply at all, the chat says that it does not know.
+- "Show an example answer" adds a prepared question and answer to the chat. It is a part of the web app: it sends nothing to the server and is not a request. The text was prepared for the app and is not a recorded reply of the model; the weather is the real one of a point near Poltava (49.6, 34.5) for 2021-2025, saved in `src/common/components/chat/data/example-charts.json` in the format of the API.
+- When the chat is locked, it says when it opens again and offers the example, the page about the demo and the source code.
 
 ## Water and road warnings
 
@@ -161,11 +199,17 @@ The status panel says which level was used. Roads and water missing from OpenStr
 
 ## Limits
 
-Each visitor has a limited number of requests per month, and all visitors together have a daily and a monthly spending limit. Without free requests the chat is locked until the next month.
+Each visitor has a limited number of requests per month, and all visitors together have a daily and a monthly spending limit. Without free requests the chat is locked until the next month. When the spending limit is reached, it is locked for everybody; the page knows it before a question is typed.
 
 Before putting the app on the internet, place a reverse proxy in front of it that sets the visitor's address itself, and name the proxy in `FORWARDED_ALLOW_IPS`.
 
+## Author and contacts
+
+The addresses in the footer and on the page `/about` are constants in `src/common/constants/index.ts`. `LINKEDIN_URL` and `CONTACT_EMAIL` are empty now, and an empty contact is not shown.
+
 ## Privacy
+
+The page `/about` tells visitors the same in both languages: when something here changes, change its texts too (`src/common/components/about/texts.ts`).
 
 - The message goes to Anthropic as typed, together with the monthly weather numbers of the center of the plot, rounded to 0.1°. The plot's coordinates are not sent there. Anthropic processes this data under [its own terms](https://www.anthropic.com/legal/commercial-terms).
 - The app does not store messages and plots.
@@ -180,7 +224,7 @@ Before putting the app on the internet, place a reverse proxy in front of it tha
 | Country and oblast boundaries | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, administrative relations of level 4, taken on 2026-12-28 | ODbL 1.0 |
 | Coastline | [Land polygons](https://osmdata.openstreetmap.de/data/land-polygons.html) made from [OpenStreetMap](https://www.openstreetmap.org/copyright) data of 2026-12-27 | ODbL 1.0 |
 | Map | [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL 1.0 (data) |
-| Satellite | [Sentinel-2 cloudless 2020](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): **non-commercial use only** |
+| Satellite | [Sentinel-2 cloudless 2020](https://s2maps.eu) by EOX IT Services GmbH, served by [EOX::Maps](https://maps.eox.at/) (contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): **non-commercial use only** |
 | Weather | [Open-Meteo](https://open-meteo.com/), [ERA5-Land](https://doi.org/10.24381/cds.e2161bac) (temperature, snow and soil moisture) and [ERA5](https://doi.org/10.24381/cds.adbb2d47) (precipitation). Contains modified Copernicus Climate Change Service information; the monthly and annual numbers are calculated by this app | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the free API is for **non-commercial use only** |
 
 Only the point of the weather, rounded to 0.1°, is sent to Open-Meteo, and it is sent by the server, not by the browser. The free API has a usage limit. Recently requested points are not requested again until the climate server restarts.

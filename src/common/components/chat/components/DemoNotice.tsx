@@ -1,4 +1,6 @@
-import { TOUR_TARGETS } from "@/common/constants";
+import type { ReactNode } from "react";
+
+import { ABOUT_PATH, TOUR_TARGETS } from "@/common/constants";
 import { useTexts } from "@/common/hooks/useTexts";
 import type { RequestLimit } from "@/common/types";
 
@@ -10,8 +12,12 @@ import {
 } from "../styles";
 import { CHAT_TEXTS } from "../texts";
 
-export function DemoNotice({ requestLimit }: { requestLimit: RequestLimit | null }) {
-  const texts = useTexts(CHAT_TEXTS).demo;
+import { ChatLink } from "./ChatLink";
+
+type DemoNoticeProps = { requestLimit: RequestLimit | null; children: ReactNode };
+
+export function DemoNotice({ requestLimit, children }: DemoNoticeProps) {
+  const { demo: texts, links } = useTexts(CHAT_TEXTS);
 
   return (
     <div className={noticeContainerStyle} data-tour={TOUR_TARGETS.demoNotice}>
@@ -20,7 +26,10 @@ export function DemoNotice({ requestLimit }: { requestLimit: RequestLimit | null
       {requestLimit && (
         <p className={noticeCounterStyle}>{texts.left(requestLimit.left, requestLimit.total)}</p>
       )}
-      <p className={noticePrivacyStyle}>{texts.privacy}</p>
+      <p className={noticePrivacyStyle}>
+        {texts.privacy} <ChatLink name={links.about} url={ABOUT_PATH} />
+      </p>
+      {children}
     </div>
   );
 }

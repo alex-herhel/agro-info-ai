@@ -5,7 +5,7 @@ from fastapi import APIRouter, Response
 from ..common.constants import HEALTH_STATUS
 from ..common.handlers import log_unexpected_error
 from ..harness.chat_runner import stream_reply
-from ..harness.limits import get_requests_left
+from ..harness.limits import get_is_budget_reached, get_requests_left
 from ..harness.settings import get_settings
 from .constants import CHAT_ERROR_RESPONSES, STREAM_HEADERS
 from .schemas import ChatEvent, ChatRequest, RequestLimit
@@ -23,7 +23,11 @@ async def get_health() -> dict[str, str]:
 
 @router.get("/chat/limit")
 async def get_limit(visitor: CurrentVisitor) -> RequestLimit:
-    return RequestLimit(total=get_settings().request_limit, left=get_requests_left(visitor))
+    return RequestLimit(
+        total=get_settings().request_limit,
+        left=get_requests_left(visitor),
+        is_budget_reached=get_is_budget_reached(),
+    )
 
 
 # FastAPI sends each event as one line of JSON.

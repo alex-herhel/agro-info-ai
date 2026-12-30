@@ -18,6 +18,10 @@ from .schemas import Period, Visitor
 from .settings import get_usage_file
 
 
+def get_has_day(connection: sqlite3.Connection) -> bool:
+    return bool(connection.execute(SELECT_HAS_DAY).fetchone()[0])
+
+
 # One row is one request of a visitor and what it cost.
 class UsageStore:
     def __init__(self, connection: sqlite3.Connection) -> None:
@@ -32,6 +36,10 @@ class UsageStore:
         return self.connection.execute(SELECT_MONTH_USD, {"month": month}).fetchone()[0]
 
     def get_day_usd(self, day: str) -> float:
+        # A file made before the daily limit, not upgraded yet: nothing in it belongs to a day.
+        if not get_has_day(self.connection):
+            return 0
+
         return self.connection.execute(SELECT_DAY_USD, {"day": day}).fetchone()[0]
 
     def insert_request(self, visitor: Visitor, period: Period, usd: float) -> int:
@@ -49,9 +57,7 @@ class UsageStore:
 # Upgrades a file made before the daily limit. Call it only under the write lock: then a second
 # server waits, and sees the column when its turn comes.
 def add_missing_day(connection: sqlite3.Connection) -> None:
-    has_day = connection.execute(SELECT_HAS_DAY).fetchone()[0]
-
-    if not has_day:
+    if not get_has_day(connection):
         connection.execute(ADD_DAY_COLUMN)
 
 
@@ -69,7 +75,7 @@ def open_usage_store(is_read_only: bool = False) -> Iterator[UsageStore]:
             # Writes only when the file is new.
             connection.execute(CREATE_REQUESTS_TABLE)
 
-            # Reading does not use the day, so only a write upgrades the file.
+            # Reading works without the day, so only a write upgrades the file.
             if not is_read_only:
                 add_missing_day(connection)
 

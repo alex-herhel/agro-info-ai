@@ -14,7 +14,8 @@ import { InputHint } from "./InputHint";
 type MessageFormProps = {
   isDisabled: boolean;
   isWaiting: boolean;
-  sendMessage: (text: string) => void;
+  /** Returns whether an answer came. */
+  sendMessage: (text: string) => Promise<boolean>;
 };
 
 export function MessageForm({ isDisabled, isWaiting, sendMessage }: MessageFormProps) {
@@ -23,13 +24,23 @@ export function MessageForm({ isDisabled, isWaiting, sendMessage }: MessageFormP
   const inputRef = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
 
-  function submitMessage(event: FormEvent) {
+  async function submitMessage(event: FormEvent) {
     event.preventDefault();
 
-    if (!isDisabled && !isWaiting && text.trim()) {
-      sendMessage(text.trim());
-      setText("");
-      inputRef.current?.focus();
+    const question = text.trim();
+
+    if (isDisabled || isWaiting || !question) {
+      return;
+    }
+
+    setText("");
+    inputRef.current?.focus();
+
+    const hasAnswer = await sendMessage(question);
+
+    // The visitor may have started another question meanwhile.
+    if (!hasAnswer) {
+      setText((newText) => newText || question);
     }
   }
 

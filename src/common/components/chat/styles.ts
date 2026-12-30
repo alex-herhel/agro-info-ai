@@ -1,4 +1,4 @@
-import { focusBorderWithinStyle, focusRingStyle } from "@/common/styles";
+import { focusBorderWithinStyle, focusRingStyle, textLinkStyle } from "@/common/styles";
 
 import type { Message, MessagePlace } from "./types";
 
@@ -19,7 +19,9 @@ export const chatTitleStyle = "font-semibold";
 /** The side margins put the scrollbar at the edge of the panel. The paddings leave room for focus rings. */
 export const chatScrollAreaStyle =
   "relative -mx-4 flex min-h-6 flex-1 scroll-py-1 flex-col gap-3 overflow-y-auto px-4 py-1 max-md:[@media(max-height:480px)]:min-h-32";
-export const chatLockedStyle = `shrink-0 text-sm text-amber-800 ${chatColumnStyle}`;
+export const chatLockedStyle = `grid shrink-0 justify-items-start gap-2 text-sm text-amber-800 ${chatColumnStyle}`;
+export const chatLockedLinksStyle = "flex flex-wrap gap-x-3 gap-y-1";
+export const chatLinkStyle = textLinkStyle;
 
 export const composerBoxStyle = `flex shrink-0 items-center gap-1.5 rounded-lg border border-stone-300 bg-white p-1.5 pl-3 ${focusBorderWithinStyle} ${chatColumnStyle}`;
 export const composerFieldStyle = "relative min-w-0 flex-1";
@@ -32,13 +34,15 @@ export const hintStaticStyle = "hidden truncate motion-reduce:block";
 
 export const chatExpandStyle = `flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-stone-200 ${focusRingStyle}`;
 
-export const noticeContainerStyle = `grid gap-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 ${chatColumnStyle}`;
+export const noticeContainerStyle = `grid justify-items-start gap-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 ${chatColumnStyle}`;
 export const noticeTitleStyle = "font-semibold";
 export const noticePrivacyStyle = "text-xs";
 export const noticeCounterStyle = "font-medium";
 
 export const messageListStyle = `flex flex-col gap-2 ${chatColumnStyle}`;
 export const messageItemStyle = "grid gap-2 rounded-lg px-3 py-2 text-sm wrap-anywhere whitespace-pre-wrap";
+
+export const messageLabelStyle = "text-xs font-semibold";
 
 const messageUserPlaceStyle = "max-w-[90%] self-end";
 const messageAssistantPlaceStyle = "max-w-[90%] self-start";
@@ -61,6 +65,7 @@ export const authorStyles: Record<Message["author"], string> = {
 
 export const waitingContainerStyle = "flex items-center gap-2";
 export const waitingDotsStyle = "flex gap-1";
+export const waitingSlowStyle = "text-xs text-stone-600";
 
 const waitingDotStyle =
   "size-1.5 rounded-full bg-stone-500 animate-pulse [animation-duration:1.2s] motion-reduce:animate-none";

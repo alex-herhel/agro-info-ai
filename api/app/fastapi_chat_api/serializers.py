@@ -55,4 +55,6 @@ def get_chat_event(plot: Plot | None, reply_part: StepName | str | Reply) -> Cha
     if isinstance(reply_part, str):
         return DeltaEvent(type="delta", text=reply_part)
 
-    return ResultEvent(type="result", blocks=get_blocks(plot, reply_part))
+    blocks = get_blocks(plot, reply_part)
+
+    return ResultEvent(type="result", blocks=blocks, is_counted=reply_part.is_counted)

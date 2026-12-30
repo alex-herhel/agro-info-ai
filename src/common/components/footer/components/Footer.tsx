@@ -1,8 +1,17 @@
+import { ABOUT_PATH, DATA_SOURCES, SOURCE_CODE_URL } from "@/common/constants";
 import { useTexts } from "@/common/hooks/useTexts";
+import { getContacts } from "@/common/utils/getContacts";
 
-import { DATA_SOURCES, FOOTER_NAME } from "../constants";
-import { footerContainerStyle, footerLinkStyle, footerNameStyle, footerSourcesStyle } from "../styles";
+import { FOOTER_NAME } from "../constants";
+import {
+  footerContainerStyle,
+  footerLinksStyle,
+  footerNameStyle,
+  footerSourcesStyle,
+} from "../styles";
 import { FOOTER_TEXTS } from "../texts";
+
+import { FooterLink } from "./FooterLink";
 
 export function Footer() {
   const texts = useTexts(FOOTER_TEXTS);
@@ -12,12 +21,25 @@ export function Footer() {
       <p>
         <span className={footerNameStyle}>{FOOTER_NAME}</span> · {texts.demo}
       </p>
+      <div className={footerLinksStyle}>
+        <FooterLink name={texts.about} url={ABOUT_PATH} />
+        <FooterLink name={texts.sourceCode} url={SOURCE_CODE_URL} />
+        {getContacts().map((contact) => (
+          <FooterLink key={contact.url} {...contact} />
+        ))}
+      </div>
       <div className={footerSourcesStyle}>
         <span>{texts.sources}</span>
-        {DATA_SOURCES.map(({ name, url }) => (
-          <a key={url} className={footerLinkStyle} href={url} target="_blank" rel="noreferrer">
-            {name}
-          </a>
+        {DATA_SOURCES.map(({ name, url, license }) => (
+          <span key={url}>
+            <FooterLink name={name} url={url} />
+            {license && (
+              <>
+                {" "}
+                (<FooterLink {...license} />)
+              </>
+            )}
+          </span>
         ))}
       </div>
     </footer>

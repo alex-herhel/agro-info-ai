@@ -83,7 +83,7 @@ export const EXTRA_SOURCES: StyleSpecification["sources"] = {
     tileSize: 256,
     maxzoom: 14,
     attribution:
-      '<a href="https://s2maps.eu" target="_blank" rel="noreferrer">Sentinel-2 cloudless 2020</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>',
+      '<a href="https://s2maps.eu" target="_blank" rel="noreferrer">Sentinel-2 cloudless 2020</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020), <a href="https://maps.eox.at/" target="_blank" rel="noreferrer">EOX::Maps</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>',
   },
   [SOURCE_IDS.oblastMask]: { type: "geojson", data: EMPTY_COLLECTION, ...MASK_TILE_OPTIONS },
   [SOURCE_IDS.oblastOutline]: { type: "geojson", data: EMPTY_COLLECTION },

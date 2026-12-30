@@ -6,6 +6,8 @@ export const CHAT_API_TIMEOUT = 55_000;
 export const MAX_MESSAGE_LENGTH = 4000;
 /** Browsers round the scroll position. A larger difference means that the visitor scrolled. */
 export const SCROLL_TOLERANCE = 2;
+/** After this time in the weather step the chat says that it can take longer. */
+export const SLOW_WEATHER_DELAY = 4_000;
 export const CLIMATE_DIGITS = 1;
 export const COST_DIGITS = 5;
 
