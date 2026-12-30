@@ -33,6 +33,7 @@ Flow: the code checks that there is a plot -> Claude Haiku checks the question c
 
 - New feature: `planner` -> `researcher` -> the owner approves the plan -> `builder` -> `reviewer`. That approval is the only planned stop.
 - Small fix: `builder` -> `reviewer`. A question: answer it directly.
+- `security`: before hosting, and after changes that touch the key, the limits, input handling, headers or the exposure of the servers.
 - Skip an agent that adds nothing and say which one.
 - Agents do not see the chat and cannot ask the owner: give them the task with its context, and pass their questions to him.
 - Publish only with the skill `publish-pr`, when the owner asks.

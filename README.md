@@ -84,11 +84,12 @@ The server looks for the climate server at `http://127.0.0.1:8002/mcp`. To use a
 | Agent `researcher` | Reads the code and the official docs and proposes technical solutions. It changes nothing |
 | Agent `builder` | Writes the code of an approved plan or a small fix |
 | Agent `reviewer` | Reads the changes, runs the free checks and the chat with a fake model, and reports problems. It edits no files |
+| Agent `security` | Looks for places open to attack, injection, leaks or abuse of money, and checks the dependencies for known vulnerabilities. It changes nothing |
 | Skill `/publish-pr` | Looks for secrets in the changes, checks them in a clean clone and opens the pull request |
 | Skill `/check-chat` | Runs the chat with a fake model: no key and no cost |
 | Rules (`.claude/rules/`) | The code layout, the names of branches and pull requests |
 
-A new feature goes through the four agents in this order, and the owner approves the plan before `builder` starts. A small fix needs only the last two.
+A new feature goes through `planner`, `researcher`, `builder` and `reviewer` in this order, and the owner approves the plan before `builder` starts. A small fix needs only the last two. `security` is for the time before hosting and for changes that touch the key, the limits, input handling, headers or the exposure of the servers.
 
 The hooks catch accidents. They are not a security boundary: a script can still open a file by itself.
 
