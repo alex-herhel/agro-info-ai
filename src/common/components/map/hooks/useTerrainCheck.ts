@@ -9,7 +9,7 @@ type ShapeCheck = { shape: Shape; result: TerrainCheck };
 export function useTerrainCheck(map: MapLibreMap | null, shape: Shape) {
   const [check, setCheck] = useState<ShapeCheck | null>(null);
 
-  const canCheck = shape.points.length > 0 && (shape.kind === "drawing" || shape.kind === "area");
+  const canCheck = shape.points.length > 0;
   const terrain = canCheck && check?.shape === shape ? check.result : null;
 
   useEffect(() => {

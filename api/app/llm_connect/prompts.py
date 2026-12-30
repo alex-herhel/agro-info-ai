@@ -1,4 +1,4 @@
-from .constants import COORDINATE_PLACEHOLDER, MAX_CHARTS, QuestionCategory
+from .constants import MAX_CHARTS, QuestionCategory
 
 CLASSIFY_PROMPT = f"""
 You sort the messages of visitors of a farming app. The visitor has already selected a plot of land
@@ -8,8 +8,7 @@ farming and growing plants.
 category:
 - {QuestionCategory.AGRO_QUESTION}: the message asks about growing plants or farming on the plot,
   about its weather or climate, or for a general assessment of the plot, even in a few words such
-  as "is it good?". A message with only {COORDINATE_PLACEHOLDER}, which stands for removed
-  coordinates, asks for a general assessment too.
+  as "is it good?".
 - {QuestionCategory.NO_RELATED_QUESTION}: everything else, such as nonsense, small talk, other
   topics, the size, the price or the owner of the plot.
 
@@ -50,8 +49,7 @@ answer:
 - For perennial plants and greenhouses say what this weather can tell and what it cannot.
 - Write in the language of the question. If it has no words, use the interface language.
 - At most 150 words of plain text, without Markdown, lists or tables.
-- Do not name the place or its coordinates. {COORDINATE_PLACEHOLDER} stands for coordinates removed
-  from the question.
+- Do not name the place or its coordinates.
 
 charts: only metrics whose numbers your answer cites, the most important first, without repeats, at
 most {MAX_CHARTS}. Fewer is better. An answer that cites no numbers has no charts.

@@ -7,7 +7,6 @@ from langsmith import tracing_context
 from ..common.constants import Language, StepName
 from ..harness.schemas import Reply
 from ..llm_connect.client import create_ai_client
-from ..llm_connect.coordinates import get_message_without_coordinates
 from .constants import StreamMode
 from .state import ChatContext, ChatState
 from .steps import classify, fetch_weather, write_answer
@@ -45,10 +44,7 @@ chat_graph = create_chat_graph()
 async def stream_answer(
     message: str, language: Language, plot: list[tuple[float, float]], api_key: str
 ) -> AsyncIterator[StepName | str | Reply]:
-    first_state: ChatState = {
-        "question": get_message_without_coordinates(message),
-        "language": language,
-    }
+    first_state: ChatState = {"question": message, "language": language}
 
     # LangSmith would send the whole state to its service if its environment variables were set.
     with tracing_context(enabled=False):

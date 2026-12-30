@@ -3,7 +3,7 @@ import type { Position } from "geojson";
 import type { Language, Point } from "@/common/types";
 
 export type Shape = {
-  kind: "empty" | "drawing" | "area" | "markers";
+  kind: "empty" | "drawing" | "area";
   points: Point[];
 };
 

@@ -23,27 +23,6 @@ class QuestionCategory(StrEnum):
     NO_RELATED_QUESTION = "NO_RELATED_QUESTION"
 
 
-COORDINATE_PLACEHOLDER = "[coordinates]"
-
-_NUMBER = r"-?\d{1,3}(?:[.,]\d+)?"
-_DIRECTION = r"(?:[NSEW]\b|(?:пн|сх|північн\w*|східн\w*)\.?\s*(?:ш|д)\w*|(?:с|в)\.\s*(?:ш|д)\b)"
-
-# The order matters: the longer forms go first.
-COORDINATE_PATTERNS = [
-    # 49°36'12"N
-    rf"\d{{1,3}}\s*°\s*\d{{1,2}}(?:[.,]\d+)?\s*['′’](?:\s*\d{{1,2}}(?:[.,]\d+)?\s*[\"″”])?\s*{_DIRECTION}?",
-    # 49.60° N
-    rf"(?<![\d.,]){_NUMBER}\s*(?:°\s*)?{_DIRECTION}",
-    # latitude: 49.6
-    rf"\b(?:lat|lon|lng|широт|довгот|долгот)\w*\W{{0,3}}{_NUMBER}",
-    # 49.60, 31.50
-    rf"(?<![\d.]){_NUMBER}[,;\s]+{_NUMBER}(?![\d.])",
-    # 49.6 and 31.5
-    r"(?<![\d.])\d{2}[.,]\d+\s+(?:and|і|й|та|и)\s+\d{2}[.,]\d+(?![\d.])",
-    # 49.60
-    r"(?<![\d.])-?\d{1,3}[.,]\d{2,}(?![\d.])",
-]
-
 LANGUAGE_NAMES = {Language.ENGLISH: "English", Language.UKRAINIAN: "Ukrainian"}
 
 # The headers of the weather table in the message for the model.

@@ -33,7 +33,6 @@ api/
       models.py         the settings of each call
       prompts.py        the prompts
       messages.py       the messages for the model
-      coordinates.py    removes coordinates from the message
     mcp_client/         calls the MCP server from the chat
     mcp_server/         the MCP server, a separate process: Open-Meteo and the monthly numbers
     common/             only what two or more folders use

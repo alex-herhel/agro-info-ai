@@ -12,7 +12,7 @@ Paths are relative to `app/`; `main.py` creates the server. Every folder has its
 | `fastapi_chat_api/` | The chat addresses (`api_router.py`), the request and response formats (`schemas.py`), the reply turned into events (`serializers.py`), the visitor of a request (`visitor.py`) |
 | `harness/` | What surrounds the model: the way of every message (`chat_runner.py`, start here), the key and other settings (`settings.py`), the limits and their storage (`limits.py`, `usage_store.py`, `queries.py`), tokens and dollars (`cost.py`), time limits and prices (`constants.py`) |
 | `langgraph_flow/` | The order of the steps (`graph.py`), what each step does (`steps.py`), what they pass to each other (`state.py`) |
-| `llm_connect/` | The only place that calls Claude (`client.py`), the settings of the two calls (`models.py`), the prompts (`prompts.py`), the messages for the model (`messages.py`), the answers it must return (`schemas.py`), removing typed coordinates (`coordinates.py`) |
+| `llm_connect/` | The only place that calls Claude (`client.py`), the settings of the two calls (`models.py`), the prompts (`prompts.py`), the messages for the model (`messages.py`), the answers it must return (`schemas.py`) |
 | `mcp_client/` | Asks the climate server for the weather of the plot |
 | `mcp_server/` | The climate server, a separate process: `main.py` creates it, `tools.py` holds its only tool, `climate.py` the saved results, `open_meteo.py` the request, `metrics.py` the monthly values of each year |
 | `common/` | What several folders use: error handlers, the climate models, the size and the center of a plot |
@@ -164,6 +164,6 @@ They are defined in `METRIC_RULES`.
 
 - Every error is `application/problem+json` (RFC 9457) with `"service": "agro-info-ai"`. It names the wrong field and never repeats the input. Status 400 means that the request could not be accepted.
 - The key goes to `https://api.anthropic.com` and nowhere else. It is not in the state of the graph, events, logs or error texts. LangSmith tracing is off even when its environment variables are set, and `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` are ignored.
-- Anthropic gets the message, the monthly weather numbers of the rounded point, the date and the language, not the plot. `coordinates.py` first replaces typed coordinates with `[coordinates]`. It knows the usual forms, such as `49.60, 31.50`, `49°36'12"N` or `latitude 49.6`; coordinates written in words, a cadastral number or an address stay in the message.
-- Messages and coordinates are never stored or logged. The coordinates are not in the state of the graph or in the response. Only the rounded point goes to Open-Meteo, and only the monthly weather numbers of that point are kept in memory.
+- Anthropic gets the message as typed, the monthly weather numbers of the rounded point, the date and the language, not the plot's coordinates.
+- Messages and coordinates are never stored or logged. The plot is not in the state of the graph or in the response. Only the rounded point goes to Open-Meteo, and only the monthly weather numbers of that point are kept in memory.
 - If the weather, the model or the counters fail, only the type of the error is logged. The access log in the terminal holds the IP address, the method, the path and the status. An unexpected error is logged with its type and the code lines it came from, without its message and values.

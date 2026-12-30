@@ -5,10 +5,6 @@ import type { components } from "./api";
 /** Longitude first, as in GeoJSON. */
 export type Point = [longitude: number, latitude: number];
 
-export type CoordinatesResult =
-  | { status: "area"; hectares: number }
-  | { status: "markers" | "outside" | "invalid" };
-
 type ApiSchemas = components["schemas"];
 
 export type ChatEvent =

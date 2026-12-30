@@ -2,7 +2,7 @@ import { useRef } from "react";
 
 import { useEscapeKey } from "@/common/hooks/useEscapeKey";
 import { useTexts } from "@/common/hooks/useTexts";
-import type { CoordinatesResult, Plot, Point } from "@/common/types";
+import type { Plot } from "@/common/types";
 
 import { useChat } from "../hooks/useChat";
 import {
@@ -25,24 +25,14 @@ import { MessageList } from "./MessageList";
 type ChatPanelProps = {
   isMapReady: boolean;
   plot: Plot;
-  showCoordinates: (points: Point[]) => CoordinatesResult;
   isExpanded: boolean;
   toggleExpanded: () => void;
 };
 
-export function ChatPanel({
-  isMapReady,
-  plot,
-  showCoordinates,
-  isExpanded,
-  toggleExpanded,
-}: ChatPanelProps) {
+export function ChatPanel({ isMapReady, plot, isExpanded, toggleExpanded }: ChatPanelProps) {
   const texts = useTexts(CHAT_TEXTS);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const { messages, requestLimit, isLocked, waitingStage, draft, sendMessage } = useChat({
-    plot,
-    showCoordinates,
-  });
+  const { messages, requestLimit, isLocked, waitingStage, draft, sendMessage } = useChat(plot);
 
   useEscapeKey(() => {
     if (isExpanded) {

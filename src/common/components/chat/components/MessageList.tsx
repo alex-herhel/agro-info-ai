@@ -2,7 +2,7 @@ import { useRef, type RefObject } from "react";
 
 import { useMessageScroll } from "../hooks/useMessageScroll";
 import { authorStyles, messageItemStyle, messageListStyle, messagePlaceStyles } from "../styles";
-import type { Draft, Message, WaitingStage } from "../types";
+import type { Message, WaitingStage } from "../types";
 
 import { DraftMessage } from "./DraftMessage";
 import { MessageItem } from "./MessageItem";
@@ -11,7 +11,7 @@ import { WaitingIndicator } from "./WaitingIndicator";
 type MessageListProps = {
   messages: Message[];
   waitingStage: WaitingStage | null;
-  draft: Draft | null;
+  draft: string | null;
   scrollAreaRef: RefObject<HTMLDivElement | null>;
 };
 
