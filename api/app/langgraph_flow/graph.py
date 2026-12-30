@@ -40,11 +40,12 @@ def create_chat_graph() -> CompiledStateGraph:
 chat_graph = create_chat_graph()
 
 
-# Yields each step when it starts and the pieces of the answer, then the whole reply.
+# Yields each step when it starts, the pieces of the answer, and the reply so far after each step.
+# The last one is the whole reply.
 async def stream_answer(
     message: str, language: Language, plot: list[tuple[float, float]], api_key: str
 ) -> AsyncIterator[StepName | str | Reply]:
-    state: ChatState = {
+    first_state: ChatState = {
         "question": get_message_without_coordinates(message),
         "language": language,
     }
@@ -54,14 +55,12 @@ async def stream_answer(
         async with create_ai_client(api_key) as client:
             context = ChatContext(client=client, plot=plot)
             stream = chat_graph.astream(
-                state, context=context, stream_mode=[StreamMode.PROGRESS, StreamMode.STATE]
+                first_state, context=context, stream_mode=[StreamMode.PROGRESS, StreamMode.STATE]
             )
 
             async for mode, data in stream:
                 if mode == StreamMode.PROGRESS:
                     yield data
                 else:
-                    state = data
-
-    # Reply takes only its own fields from the state.
-    yield Reply.model_validate(state)
+                    # Reply takes only its own fields from the state.
+                    yield Reply.model_validate(data)

@@ -33,10 +33,13 @@ AGRO_INFO_IP_SALT=
 |---|---|
 | `AGRO_INFO_ANTHROPIC_KEY` | An API key from the [Anthropic Console](https://platform.claude.com/) |
 | `AGRO_INFO_IP_SALT` | A long random text, for example from `openssl rand -hex 32`. It is used to hash visitor data |
-| `AGRO_INFO_REQUEST_LIMIT` | Optional: requests per visitor |
+| `AGRO_INFO_REQUEST_LIMIT` | Optional: requests per visitor per month |
+| `AGRO_INFO_DAILY_CAP_USD` | Optional: daily spending limit in dollars for all visitors together |
 | `AGRO_INFO_MONTHLY_CAP_USD` | Optional: monthly spending limit in dollars for all visitors together |
+| `AGRO_INFO_DOCS` | Optional: `true` opens the pages that describe the API (`/docs`, `/redoc`, `/openapi.json`). They are off by default |
+| `FORWARDED_ALLOW_IPS` | Optional: the IP addresses or networks of your own proxies, separated by commas. The server takes the visitor's address from them. A wrong value stops the start. |
 
-`npm run dev:api` reads the file when it starts, so stop it and start it again after a change. Without the key or the salt the app works, but the chat says that the demo is not configured.
+`npm run dev:api` reads the file when it starts, so stop it and start it again after a change. If one of the optional variables in the table has a wrong value, the server does not start and names the variable. Without the key or the salt the app works, but the chat says that the demo is not configured.
 
 Open http://127.0.0.1:3001. An internet connection is needed for the map tiles and the weather. Without the climate server the chat works, but says that weather data is unavailable.
 
@@ -158,9 +161,9 @@ The status panel says which level was used. Roads and water missing from OpenStr
 
 ## Limits
 
-Each visitor has a limited number of requests, and all visitors together have a monthly spending limit. Without free requests the chat is locked.
+Each visitor has a limited number of requests per month, and all visitors together have a daily and a monthly spending limit. Without free requests the chat is locked until the next month.
 
-Before putting the app on the internet, place a reverse proxy in front of it that sets the visitor's address itself.
+Before putting the app on the internet, place a reverse proxy in front of it that sets the visitor's address itself, and name the proxy in `FORWARDED_ALLOW_IPS`.
 
 ## Privacy
 

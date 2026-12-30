@@ -27,8 +27,24 @@ async def stream_reply(
         yield Reply(problem=error.code)
         return
 
-    async for reply_part in stream_answer(message, language, plot, api_key):
-        if isinstance(reply_part, Reply):
-            settle_request(request_id, reply_part)
+    reply = Reply()
+    unfinished_step = None
 
-        yield reply_part
+    try:
+        async for reply_part in stream_answer(message, language, plot, api_key):
+            # The reply so far: it arrives after each step.
+            if isinstance(reply_part, Reply):
+                reply = reply_part
+                unfinished_step = None
+                continue
+
+            if isinstance(reply_part, StepName):
+                unfinished_step = reply_part
+
+            yield reply_part
+    # `finally` runs also when the visitor leaves: Python then stops this function at its `await`
+    # or `yield`.
+    finally:
+        settle_request(request_id, reply, unfinished_step)
+
+    yield reply

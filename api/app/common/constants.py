@@ -3,7 +3,10 @@ from http import HTTPStatus
 
 APP_TITLE = "AgroInfo"
 API_PREFIX = "/api"
+OPENAPI_PATH = "/openapi.json"
 SERVICE_NAME = "agro-info-ai"
+# The body of the health addresses of both servers.
+HEALTH_STATUS = {"status": "ok"}
 
 LOGGER_NAME = "uvicorn.error"
 UNEXPECTED_ERROR_LOG = "Unexpected error: %s\n%s"
