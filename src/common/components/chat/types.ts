@@ -55,8 +55,5 @@ export type Reply = {
 
 export type Message = Reply & { id: number; author: "user" | "assistant" };
 
-/** The reply while the model writes it. It is laid out as the final message, so the text does not jump. */
-export type Draft = { text: string; answer: string };
-
 /** What the server is doing while the chat waits. */
 export type WaitingStage = Extract<ChatEvent, { type: "stage" }>["stage"];

@@ -9,8 +9,6 @@ export const SCROLL_TOLERANCE = 2;
 export const CLIMATE_DIGITS = 1;
 export const COST_DIGITS = 5;
 
-export const COORDINATE_PAIR = /(?<![\d.])(-?\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)(?![\d.])/g;
-
 export const MONTHS_IN_YEAR = 12;
 export const MONTH_LABEL_LENGTH = 3;
 /** No label is skipped: all twelve months are named. */

@@ -1,10 +1,10 @@
 import { useLanguage } from "@/common/hooks/useLanguage";
-import { getHectaresText } from "@/common/utils/getHectaresText";
 
 import type { AgroMap } from "../hooks/useAgroMap";
 import { statusAreaStyle, statusContainerStyle, statusErrorStyle } from "../styles";
 import { MAP_TEXTS } from "../texts";
 import { getHectares } from "../utils/geometry";
+import { getHectaresText } from "../utils/getHectaresText";
 
 import { TerrainStatus } from "./TerrainStatus";
 

@@ -53,7 +53,6 @@ export default function HomePage() {
             <ChatPanel
               isMapReady={agroMap.isReady}
               plot={agroMap.plot}
-              showCoordinates={agroMap.showCoordinates}
               isExpanded={isChatExpanded}
               toggleExpanded={toggleChatExpanded}
             />

@@ -19,7 +19,7 @@ type DrawingOptions = {
   map: MapLibreMap | null;
   shape: Shape;
   setShape: (shape: Shape) => void;
-  showShape: (kind: "area", points: Point[]) => void;
+  showArea: (points: Point[]) => void;
 };
 
 function isNearPoint(event: MapMouseEvent, point: Point | undefined) {
@@ -46,7 +46,7 @@ function getClosingError(points: Point[]): DrawingError | null {
   return isValidArea(points) ? null : "closing";
 }
 
-export function useDrawing({ map, shape, setShape, showShape }: DrawingOptions) {
+export function useDrawing({ map, shape, setShape, showArea }: DrawingOptions) {
   const [drawingError, setDrawingError] = useState<DrawingError | null>(null);
   const { points } = shape;
   const isDrawing = shape.kind === "drawing";
@@ -62,7 +62,7 @@ export function useDrawing({ map, shape, setShape, showShape }: DrawingOptions) 
       setDrawingError(error);
 
       if (!error) {
-        showShape("area", points);
+        showArea(points);
       }
     }
 

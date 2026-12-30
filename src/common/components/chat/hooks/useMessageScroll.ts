@@ -1,14 +1,14 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 import { SCROLL_TOLERANCE } from "../constants";
-import type { Draft, Message } from "../types";
+import type { Message } from "../types";
 
 type MessageScrollOptions = {
   listRef: RefObject<HTMLDivElement | null>;
   scrollAreaRef: RefObject<HTMLDivElement | null>;
   messages: Message[];
   isWaiting: boolean;
-  draft: Draft | null;
+  draft: string | null;
 };
 
 /**

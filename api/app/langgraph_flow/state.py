@@ -9,7 +9,7 @@ from ..common.models import Climate
 from ..harness.schemas import CostStep
 
 
-# What the steps read and add. The key and the coordinates are never here.
+# What the steps read and add. The key and the plot are never here.
 class ChatState(TypedDict, total=False):
     question: str
     language: Language

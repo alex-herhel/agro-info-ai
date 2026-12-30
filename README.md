@@ -1,6 +1,6 @@
 # AgroInfo
 
-A map of Ukraine where you select a plot of land by hand or by coordinates and ask a question about it in the chat. AI judges how the last 5 years of weather there suit farming, for example a crop, and shows weather charts. There is no analysis of soil type or relief yet.
+A map of Ukraine where you draw a plot of land and ask a question about it in the chat. AI judges how the last 5 years of weather there suit farming, for example a crop, and shows weather charts. There is no analysis of soil type or relief yet.
 
 This is a demo: each visitor has a limited number of requests, paid by the owner of the app.
 
@@ -110,7 +110,7 @@ The hooks catch accidents. They are not a security boundary: a script can still 
 The "UA" and "EN" buttons in the header switch the interface between Ukrainian and English. English is the default. The choice is kept in the `language` cookie, which holds only `uk` or `en`.
 
 - The switch changes the interface, the map labels and new replies. Messages and charts already in the chat stay as they are.
-- Coordinates and text can be typed in any language, whatever language is selected.
+- Questions can be typed in any language, whatever language is selected.
 - English labels use the English name, then the Latin one. Places that have only a Cyrillic name (mostly streets and small places) have no label.
 - Ukrainian labels use the Ukrainian name, then the local one, then the Latin one. The local name can be in another language, for example Russian.
 - The names of the data sources are not translated.
@@ -132,8 +132,8 @@ A click or a key opens the list. Arrows, Home, End and letters move in it, Enter
 
 ## Chat
 
-- First select a plot: draw it on the map or type its coordinates in the message (latitude first, at least three points). An oblast alone is not enough. Without a plot the chat asks for one, and no model is called.
-- Coordinates that do not make a plot (outside Ukraine, fewer than three points, crossing lines) are answered in the browser and are not sent. A message is at most 4000 characters.
+- First draw a plot on the map. An oblast alone is not enough. Without a plot the chat asks for one, and no model is called.
+- A message is at most 4000 characters.
 - Then the server handles the question in three steps, and the chat shows the current one: "Checking the question…", "Getting the weather…", "Thinking…". With reduced motion the dots stand still.
   1. A model says whether the question is about farming, plants or weather. If not, the chat explains what it can answer, and nothing else is done.
   2. The server gets the weather of the plot. This can take up to about 20 seconds for a new point.
@@ -141,7 +141,7 @@ A click or a key opens the list. Arrows, Home, End and letters move in it, Enter
 - The model judges the weather for the question: it can say that a crop suits it, is risky or does not suit it. If the question names no crop, the answer describes the conditions. The answer is an opinion of the model, not a forecast and not an agronomic norm, and can differ when the same question is asked again. A note under it says which years were judged and that soil was not considered.
 - A chart shows one year by month, the latest one at first, with a line of the five-year average of each month; a list above each chart switches its year. A year counts as full 7 days after its end.
 - The numbers are for the center of the plot. The reply warns about it for a plot more than about 20 km across.
-- The answer is in the language of the question. A message without words, such as coordinates only, is answered in the language of the interface. The warnings, the charts and the cost are always in the language of the interface.
+- The answer is in the language of the question. A message without words is answered in the language of the interface. The warnings, the charts and the cost are always in the language of the interface.
 - At the end of the reply is its cost in dollars: the check of the question, the answer and the total. It is an estimate from the tokens Anthropic reports.
 - The text of the AI answer appears while the model writes it. The charts, the note under the answer and the cost appear at the end. If the answer breaks off in the middle, the text already shown is removed and a warning takes its place.
 - The answer moves up until its first line is at the top, then the view stays still. If you scroll while the text grows, the app stops moving the view. Screen readers get the whole reply once, when it is ready.
@@ -167,7 +167,7 @@ Before putting the app on the internet, place a reverse proxy in front of it tha
 
 ## Privacy
 
-- The message goes to Anthropic without the coordinates typed in it, together with the monthly weather numbers of the center of the plot, rounded to 0.1°. The plot itself is not sent there. Anthropic processes this data under [its own terms](https://www.anthropic.com/legal/commercial-terms).
+- The message goes to Anthropic as typed, together with the monthly weather numbers of the center of the plot, rounded to 0.1°. The plot's coordinates are not sent there. Anthropic processes this data under [its own terms](https://www.anthropic.com/legal/commercial-terms).
 - The app does not store messages and plots.
 - A `visitor` cookie, which lives for a year, is used to count requests. The server stores only hashes of the data that identifies a visitor. The log in the terminal shows the IP address of each request.
 - The key of the owner is only on the server. It goes to Anthropic and nowhere else, and never to the browser.

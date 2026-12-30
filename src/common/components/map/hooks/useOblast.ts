@@ -39,9 +39,5 @@ export function useOblast(map: MapLibreMap | null) {
     }
   }
 
-  function clearOblast() {
-    setOblastCode("");
-  }
-
-  return { oblastCode, selectOblast, clearOblast };
+  return { oblastCode, selectOblast };
 }

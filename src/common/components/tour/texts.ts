@@ -11,7 +11,7 @@ const EN_STEPS: Record<TourStep, string> = {
   satellite: "Turns the satellite view on and off.",
   oblast: "Pick an oblast and the map zooms to it.",
   demoNotice: "This is a demo, so the number of AI answers is limited. Here you see how many you have left.",
-  messageForm: "Ask about farming or the weather on your plot. You can also type its coordinates (latitude, longitude).",
+  messageForm: "Ask about farming or the weather on your plot.",
 };
 
 const UK_STEPS: Record<TourStep, string> = {
@@ -22,7 +22,7 @@ const UK_STEPS: Record<TourStep, string> = {
   satellite: "Вмикає та вимикає супутниковий знімок.",
   oblast: "Обери область, і мапа покаже її ближче.",
   demoNotice: "Це демоверсія, тому кількість відповідей ШІ обмежена. Тут видно, скільки запитів лишилося.",
-  messageForm: "Запитай про землеробство чи погоду на ділянці. Також можна написати її координати (широта, довгота).",
+  messageForm: "Запитай про землеробство чи погоду на ділянці.",
 };
 
 const EN_TEXTS = {

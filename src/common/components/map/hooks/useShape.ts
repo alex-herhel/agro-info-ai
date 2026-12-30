@@ -18,10 +18,10 @@ export function useShape(map: MapLibreMap | null) {
     }
   }, [map, shape]);
 
-  function showShape(kind: "area" | "markers", points: Point[]) {
-    setShape({ kind, points });
+  function showArea(points: Point[]) {
+    setShape({ kind: "area", points });
     map?.fitBounds(getBounds({ type: "MultiPoint", coordinates: points }), AREA_FIT_OPTIONS);
   }
 
-  return { shape, setShape, showShape };
+  return { shape, setShape, showArea };
 }

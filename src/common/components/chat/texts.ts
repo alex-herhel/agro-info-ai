@@ -14,15 +14,15 @@ const EN_TEXTS = {
   form: {
     inputLabel: "Message",
     send: "Send",
-    hints: ["Ask about your plot", "Can I sow sunflower here?", "Enter coordinates"],
-    staticHint: "A question or coordinates",
+    hints: ["Ask about your plot", "Can I sow sunflower here?", "Draw a plot on the map"],
+    staticHint: "A question about your plot",
   },
   demo: {
     title: "Demo version",
     about:
       "Select a plot and ask how its weather suits farming. The number of AI answers per month is limited: every message that AI has checked counts, even one that is off topic.",
     privacy:
-      "Your message (without typed coordinates) and the monthly weather numbers of the plot, taken for a point rounded to 0.1°, are sent to Anthropic. To count requests, we use a cookie and store a hash of your IP address.",
+      "Your message and the monthly weather numbers of the plot, taken for a point rounded to 0.1°, are sent to Anthropic, but the plot's coordinates are not. To count requests, we use a cookie and store a hash of your IP address.",
     left: (left: number, total: number) => `Requests per month: ${total}, left: ${left}`,
   },
   answerNote: (fromYear: number, toYear: number) =>
@@ -62,7 +62,7 @@ const EN_TEXTS = {
   },
   warnings: {
     plot_required:
-      "To use the chat, first select the plot we will work with: draw it on the map or type at least three points, for example: 49.60, 31.50; 49.60, 31.52; 49.59, 31.52. An oblast alone is not enough.",
+      "To use the chat, first draw the plot we will work with on the map. An oblast alone is not enough.",
     not_configured: "The demo is not configured yet, so there are no AI answers.",
     no_requests_left:
       "You have no requests left this month. This is a demo, so the number of answers is limited.",
@@ -85,12 +85,6 @@ const EN_TEXTS = {
     note: "Paid by the author of the demo.",
   },
   replies: {
-    area: (hectares: string) => `The plot is selected on the map, its area is ${hectares} ha.`,
-    markers: "The points are marked on the map. A plot needs at least three points.",
-    outside:
-      "Some points are outside Ukraine, so the plot was not selected. Check the order: latitude first, then longitude, with a dot for decimals.",
-    invalid:
-      "The plot was not selected: its border crosses itself or its area is zero. Check the order of the points.",
     unavailable: "The server is unavailable. Try again.",
   },
 };
@@ -110,15 +104,15 @@ const UK_TEXTS: ChatTexts = {
   form: {
     inputLabel: "Повідомлення",
     send: "Надіслати",
-    hints: ["Запитайте про ділянку", "Чи сіяти тут соняшник?", "Введіть координати"],
-    staticHint: "Запитання або координати",
+    hints: ["Запитайте про ділянку", "Чи сіяти тут соняшник?", "Виділіть ділянку на мапі"],
+    staticHint: "Запитання про ділянку",
   },
   demo: {
     title: "Демоверсія",
     about:
       "Виберіть ділянку й запитайте, наскільки її погода підходить для землеробства. Кількість відповідей ШІ на місяць обмежена: враховується кожне повідомлення, яке перевірив ШІ, навіть не за темою.",
     privacy:
-      "Ваше повідомлення (без введених координат) і місячні показники погоди ділянки, взяті для точки з округленням до 0,1°, надсилаються в Anthropic. Щоб рахувати запити, ми використовуємо cookie та зберігаємо хеш вашої IP-адреси.",
+      "Ваше повідомлення і місячні показники погоди ділянки, взяті для точки з округленням до 0,1°, надсилаються в Anthropic, а координати ділянки — ні. Щоб рахувати запити, ми використовуємо cookie та зберігаємо хеш вашої IP-адреси.",
     left: (left, total) => `Запитів на місяць: ${total}, залишилося: ${left}`,
   },
   answerNote: (fromYear, toYear) =>
@@ -158,7 +152,7 @@ const UK_TEXTS: ChatTexts = {
   },
   warnings: {
     plot_required:
-      "Для роботи чату спочатку виберіть ділянку, з якою працюватимемо: виділіть її на мапі або введіть щонайменше три точки, наприклад: 49.60, 31.50; 49.60, 31.52; 49.59, 31.52. Лише області недостатньо.",
+      "Для роботи чату спочатку виділіть на мапі ділянку, з якою працюватимемо. Лише області недостатньо.",
     not_configured: "Демоверсію ще не налаштовано, тому відповідей ШІ немає.",
     no_requests_left:
       "Запити на цей місяць закінчилися. Це демоверсія, тому кількість відповідей обмежена.",
@@ -181,12 +175,6 @@ const UK_TEXTS: ChatTexts = {
     note: "Оплачує автор демоверсії.",
   },
   replies: {
-    area: (hectares) => `Ділянку виділено на мапі, її площа — ${hectares} га.`,
-    markers: "Точки позначено на мапі. Для ділянки потрібно щонайменше три точки.",
-    outside:
-      "Деякі точки розташовані за межами України, тому ділянку не виділено. Перевірте порядок: спочатку широта, потім довгота, дробова частина — через крапку.",
-    invalid:
-      "Ділянку не виділено: її межа перетинає сама себе або площа дорівнює нулю. Перевірте порядок точок.",
     unavailable: "Сервер недоступний. Спробуйте ще раз.",
   },
 };
