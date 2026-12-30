@@ -3,7 +3,7 @@ import { focusBorderWithinStyle } from "@/common/styles";
 export const toolbarContainerStyle =
   "flex flex-wrap items-center gap-2 border-b border-stone-200 bg-white px-4 py-2";
 
-export const selectContainerStyle = "flex min-w-0 items-center gap-2 text-sm font-medium text-stone-700";
+export const selectContainerStyle = "flex min-w-0 items-center text-sm";
 /** Keeps the height of the closed control, so the open list covers the map and moves nothing. */
 export const selectPlaceStyle = "relative h-9.5 w-72 min-w-0";
 export const selectBoxStyle = `absolute inset-x-0 top-0 z-10 overflow-hidden rounded-lg border border-stone-300 bg-white font-normal text-stone-900 has-disabled:bg-stone-100 has-aria-expanded:shadow-lg ${focusBorderWithinStyle}`;

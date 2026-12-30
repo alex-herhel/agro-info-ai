@@ -1,38 +1,38 @@
-import { useEffect, useRef } from "react";
+import { useRef, type RefObject } from "react";
 
-import { useTexts } from "@/common/hooks/useTexts";
+import { useMessageScroll } from "../hooks/useMessageScroll";
+import { authorStyles, messageItemStyle, messageListStyle, messagePlaceStyles } from "../styles";
+import type { Draft, Message, WaitingStage } from "../types";
 
-import { authorStyles, messageItemStyle, messageListStyle } from "../styles";
-import { CHAT_TEXTS } from "../texts";
-import type { Message } from "../types";
+import { DraftMessage } from "./DraftMessage";
+import { MessageItem } from "./MessageItem";
+import { WaitingIndicator } from "./WaitingIndicator";
 
-import { AttachmentChip } from "./AttachmentChip";
-import { ClimateCharts } from "./ClimateCharts";
+type MessageListProps = {
+  messages: Message[];
+  waitingStage: WaitingStage | null;
+  draft: Draft | null;
+  scrollAreaRef: RefObject<HTMLDivElement | null>;
+};
 
-type MessageListProps = { messages: Message[]; isWaiting: boolean };
-
-export function MessageList({ messages, isWaiting }: MessageListProps) {
-  const texts = useTexts(CHAT_TEXTS);
+export function MessageList({ messages, waitingStage, draft, scrollAreaRef }: MessageListProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const lastChild = listRef.current?.lastElementChild as HTMLElement | null | undefined;
-
-    if (lastChild) {
-      listRef.current?.scrollTo({ top: lastChild.offsetTop });
-    }
-  }, [messages, isWaiting]);
+  useMessageScroll({ listRef, scrollAreaRef, messages, isWaiting: waitingStage !== null, draft });
 
   return (
     <div ref={listRef} className={messageListStyle} role="log">
-      {messages.map(({ id, author, text, attachment, chartGroup }) => (
-        <div key={id} className={`${messageItemStyle} ${authorStyles[author]}`}>
-          {attachment && <AttachmentChip attachment={attachment} />}
-          {text && <p>{text}</p>}
-          {chartGroup && <ClimateCharts chartGroup={chartGroup} />}
-        </div>
+      {messages.map((message) => (
+        <MessageItem key={message.id} message={message} />
       ))}
-      {isWaiting && <p className={`${messageItemStyle} ${authorStyles.assistant}`}>{texts.waiting}</p>}
+      {draft && <DraftMessage draft={draft} />}
+      {waitingStage && !draft && (
+        <div
+          className={`${messageItemStyle} ${messagePlaceStyles.assistant} ${authorStyles.assistant}`}
+        >
+          <WaitingIndicator waitingStage={waitingStage} />
+        </div>
+      )}
     </div>
   );
 }

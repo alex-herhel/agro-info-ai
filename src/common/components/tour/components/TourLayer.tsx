@@ -1,5 +1,6 @@
+import { useEscapeKey } from "@/common/hooks/useEscapeKey";
+
 import { TOUR_STEPS } from "../constants";
-import { useEscapeKey } from "../hooks/useEscapeKey";
 import type { Tour } from "../hooks/useTour";
 import { useTourPlacement } from "../hooks/useTourPlacement";
 import { tourLayerStyle } from "../styles";

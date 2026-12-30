@@ -29,8 +29,6 @@ export function OblastSelect({ isDisabled, oblastCode, selectOblast }: OblastSel
   const { language } = useLanguage();
   const options = useMemo(() => getOblastOptions(language), [language]);
   const id = useId();
-  const labelId = `${id}-label`;
-  const valueId = `${id}-value`;
   const listId = `${id}-list`;
 
   const {
@@ -47,10 +45,10 @@ export function OblastSelect({ isDisabled, oblastCode, selectOblast }: OblastSel
   } = useOblastSelect({ options, oblastCode, selectOblast });
 
   const selectedOption = options.find(({ code }) => code === oblastCode);
+  const label = MAP_TEXTS[language].toolbar.oblast;
 
   return (
     <div className={selectContainerStyle} data-tour={TOUR_TARGETS.oblast}>
-      <span id={labelId}>{MAP_TEXTS[language].toolbar.oblast}</span>
       <div className={selectPlaceStyle}>
         <div ref={boxRef} className={selectBoxStyle}>
           <button
@@ -59,7 +57,7 @@ export function OblastSelect({ isDisabled, oblastCode, selectOblast }: OblastSel
             type="button"
             role="combobox"
             disabled={isDisabled}
-            aria-labelledby={`${labelId} ${valueId}`}
+            aria-label={`${label} ${selectedOption?.name}`}
             aria-haspopup="listbox"
             aria-expanded={isOpen}
             aria-controls={isOpen ? listId : undefined}
@@ -68,7 +66,7 @@ export function OblastSelect({ isDisabled, oblastCode, selectOblast }: OblastSel
             onBlur={closeList}
             onKeyDown={handleKeyDown}
           >
-            <span id={valueId} className={selectValueStyle}>
+            <span className={selectValueStyle}>
               {selectedOption?.name}
             </span>
             <ChevronIcon className={selectChevronStyle} />
@@ -78,7 +76,7 @@ export function OblastSelect({ isDisabled, oblastCode, selectOblast }: OblastSel
               id={listId}
               className={selectListStyle}
               role="listbox"
-              aria-labelledby={labelId}
+              aria-label={label}
               onMouseDown={(event) => event.preventDefault()}
             >
               {options.map(({ code, name }, index) => (

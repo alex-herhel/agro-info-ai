@@ -1,19 +1,45 @@
-import type { ChatRequest, ChatResponse } from "@/common/types";
+import type { ChatEvent, ChatRequest } from "@/common/types";
 
 import { CHAT_API_PATH, CHAT_API_TIMEOUT } from "../constants";
+import type { Blocks, WaitingStage } from "../types";
 
-/** Throws when there is no usable reply. */
-export async function sendChatRequest(request: ChatRequest): Promise<ChatResponse> {
+import { getLines } from "./getLines";
+
+type ProgressOptions = {
+  showStage: (stage: WaitingStage) => void;
+  /** Gets the whole text that has arrived so far. */
+  showAnswer: (answer: string) => void;
+};
+
+/** Shows the progress while the reply arrives and returns its blocks. Throws if there is no whole reply. */
+export async function sendChatRequest(
+  request: ChatRequest,
+  { showStage, showAnswer }: ProgressOptions,
+): Promise<Blocks> {
   const response = await fetch(CHAT_API_PATH, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
     signal: AbortSignal.timeout(CHAT_API_TIMEOUT),
   });
+  let answer = "";
 
-  if (!response.ok) {
-    throw new Error(response.statusText);
+  if (response.ok && response.body) {
+    for await (const line of getLines(response.body)) {
+      const event: ChatEvent = JSON.parse(line);
+
+      if (event.type === "result") {
+        return event.blocks;
+      }
+
+      if (event.type === "stage") {
+        showStage(event.stage);
+      } else {
+        answer += event.text;
+        showAnswer(answer);
+      }
+    }
   }
 
-  return response.json();
+  throw new Error("The reply has no result");
 }

@@ -1,8 +1,10 @@
 # AgroInfo
 
-A map of Ukraine where you select a plot of land by hand or by coordinates. A small server receives the chat messages and answers with climate charts of the selected area; there is no AI and no land analysis yet.
+A map of Ukraine where you select a plot of land by hand or by coordinates and ask a question about it in the chat. AI judges how the last 5 years of weather there suit farming, for example a crop, and shows weather charts. There is no analysis of soil type or relief yet.
 
-Stack: Next.js, TypeScript, Tailwind CSS, MapLibre GL, Recharts. Server: Python, FastAPI, MCP.
+This is a demo: each visitor has two requests, paid by the owner of the app.
+
+Stack: Next.js, TypeScript, Tailwind CSS, MapLibre GL, Recharts. Server: Python, FastAPI, MCP, LangGraph, Claude.
 
 ## Run
 
@@ -20,6 +22,24 @@ npm run dev:mcp
 npm run dev
 ```
 
+The chat answers only when the server has an Anthropic key. Create the file `api/.env`, which git ignores, with these lines:
+
+```sh
+AGRO_INFO_ANTHROPIC_KEY=
+AGRO_INFO_IP_SALT=
+```
+
+| Variable | What it is |
+|---|---|
+| `AGRO_INFO_ANTHROPIC_KEY` | An API key from the [Anthropic Console](https://platform.claude.com/) |
+| `AGRO_INFO_IP_SALT` | A long random text, for example from `openssl rand -hex 32`. It protects the hashes of IP addresses. A new one makes the server forget who has used their requests |
+| `AGRO_INFO_REQUEST_LIMIT` | Optional: requests per visitor, 2 by default |
+| `AGRO_INFO_MONTHLY_CAP_USD` | Optional: dollars a month for all visitors together, 1 by default |
+
+`npm run dev:api` reads the file when it starts, so stop it and start it again after a change. Without the key or the salt the app works, but the chat says that the demo is not configured.
+
+The requests are counted in `api/usage.sqlite3`. To start from zero, stop the server and delete this file. That also resets the money spent this month.
+
 Open http://127.0.0.1:3001. An internet connection is needed for the map tiles and the weather. Without the climate server the chat works, but says that weather data is unavailable.
 
 | Command | What it does |
@@ -29,7 +49,6 @@ Open http://127.0.0.1:3001. An internet connection is needed for the map tiles a
 | `npm run dev` | The web app on http://127.0.0.1:3001 |
 | `npm run build`, `npm start` | Production build of the web app and its start |
 | `npm run typecheck` | TypeScript check. In a fresh clone run `npm run dev` or `npm run build` once before it: Next.js then creates the types it needs |
-| `npm run test:api` | Tests of the server |
 | `uv run --directory api ruff check`, `uv run --directory api ruff format --check` | Code checks of the server |
 | `npm run generate:types` | Writes the API types to `src/common/types/api.d.ts`. Run it after a change of the API. Before the first run: `npm --prefix scripts/api-types ci` |
 
@@ -45,7 +64,7 @@ The server looks for the climate server at `http://127.0.0.1:8002/mcp`. To use a
 - `scripts/api-types/` - generates the API types of the web app
 - `src/app/` - the page and the layout
 - `src/common/components/map/` - the map, the toolbar and the status panel
-- `src/common/components/chat/` - the chat, the climate charts, the request counter and the API key field
+- `src/common/components/chat/` - the chat, the climate charts and the request counter
 - `src/common/components/header/`, `src/common/components/footer/` - the header with the language switch, the footer with data sources
 - `src/common/components/tour/` - the tour with Kolos
 - `src/common/components/<name>/` - each folder holds the components, hooks, utils, types, constants and data of one part of the page, its texts in every language (`texts.ts`) and its styles (`styles.ts`)
@@ -78,7 +97,7 @@ To change a text, edit `texts.ts` in the folder of that part of the page. TypeSc
 
 ## Tour
 
-Kolos explains the buttons and the chat in eight short steps. While he speaks, the area between the header and the footer is dimmed and blocked, except for the element he speaks about, which is only shown clearly.
+Kolos explains the buttons and the chat in seven short steps. While he speaks, the area between the header and the footer is dimmed and blocked, except for the element he speaks about, which is only shown clearly.
 
 - The tour opens by itself on the first visit. The "?" button in the header opens it again from the first step.
 - The cross, Escape or the last button closes it.
@@ -91,15 +110,22 @@ A click or a key opens the list. Arrows, Home, End and letters move in it, Enter
 
 ## Chat
 
-- Type coordinates (latitude first, at least three points for a plot) or attach one document with the plus button or by dropping it on the message field.
-- The message and the selection go to the server, which answers what it received and adds the climate of the area. The selection is the plot typed in this message, otherwise the plot drawn on the map, otherwise the oblast from the list.
+- First select a plot: draw it on the map or type its coordinates in the message (latitude first, at least three points). An oblast alone is not enough. Without a plot the chat asks for one, and no model is called.
 - Coordinates that do not make a plot (outside Ukraine, fewer than three points, crossing lines) are answered in the browser and are not sent. A message is at most 4000 characters.
-- For a plot or an oblast the reply has three charts by month: mean temperature, precipitation and frost days, each an average of the last 10 full years. A year counts as full 7 days after its end.
-- The numbers are for one point: the center of the plot or one point of the oblast. The reply warns about it for an oblast and for a plot more than about 20 km across.
-- A request that failed because the server or the weather data is unavailable does not count towards the limit.
-- Allowed files: PDF, DOC, DOCX, TXT, CSV, GeoJSON, KML, PNG, JPG and WebP, up to 10 MB. The type is checked by the file extension only.
-- Documents are not analysed yet. The app keeps only the name and the size of the file, in the memory of the tab, and never reads, uploads or stores its content.
-- A message with a file counts towards the limit of two requests, except when it also has text for the server and the server or the weather data is unavailable.
+- Then the server handles the question in three steps, and the chat shows the current one: "Checking the question…", "Getting the weather…", "Thinking…". With reduced motion the dots stand still.
+  1. A model says whether the question is about farming, plants or weather. If not, the chat explains what it can answer, and nothing else is done.
+  2. The server gets the weather of the plot. This can take up to about 20 seconds for a new point.
+  3. A model writes the answer and chooses up to four charts out of seven: mean and lowest temperature, precipitation, frost days, hot days, days with snow and topsoil moisture. They show the same numbers that the model got.
+- The model judges the weather for the question: it can say that a crop suits it, is risky or does not suit it. If the question names no crop, the answer describes the conditions. The answer is an opinion of the model, not a forecast and not an agronomic norm, and can differ when the same question is asked again. A note under it says which years were judged and that soil was not considered.
+- A chart shows one year by month, the latest one at first, with a line of the five-year average of each month; a list above each chart switches its year. A year counts as full 7 days after its end.
+- The numbers are for the center of the plot. The reply warns about it for a plot more than about 20 km across.
+- The answer is in the language of the question. A message without words, such as coordinates only, is answered in the language of the interface. The warnings, the charts and the cost are always in the language of the interface.
+- At the end of the reply is its cost in dollars: the check of the question, the answer and the total. It is an estimate from the tokens Anthropic reports.
+- The text of the AI answer appears while the model writes it. The charts, the note under the answer and the cost appear at the end. If the answer breaks off in the middle, the text already shown is removed and a warning takes its place.
+- The answer moves up until its first line is at the top, then the view stays still. If you scroll while the text grows, the app stops moving the view. Screen readers get the whole reply once, when it is ready.
+- The button next to the chat title opens the chat over the whole page between the header and the footer; the same button or Escape closes it. There the charts are larger, one under another. The map stays as it was. Starting the tour closes the full page chat.
+- The demo notice and the messages scroll together. The title and the message field stay in place.
+- Each question is answered on its own, without the earlier messages.
 
 ## Water and road warnings
 
@@ -111,22 +137,26 @@ The selected area is compared with the water and road data of the map tiles load
 
 The status panel says which level was used. Roads and water missing from OpenStreetMap are never found. Areas are calculated on a sphere, so they can differ from a survey by a fraction of a percent.
 
-## API key
+## Limits
 
-What is protected:
+- Each visitor has two requests, not per month but in all. Every message that reached a model counts, even one that is off topic or whose weather then failed. A message without a plot and one that Anthropic rejected at once, for example because of a wrong key, do not count.
+- The server counts them by a cookie and by the IP address; the lower number that is left wins. So clearing the cookies or restarting the server does not help. When none are left, the message field is locked.
+- All visitors together can spend $1 a month (UTC). Before each request the server reserves one cent, more than a request can cost, and then replaces it with the real cost. If the visitor leaves in the middle or a call times out, the whole cent stays counted.
+- If the counters cannot be read or written, nobody gets an answer.
 
-- The key is kept only in the memory of the open tab. It is not written to storage, cookies, the URL or logs, and disappears on reload.
-- It is never shown again after it is entered, and this version sends it nowhere.
-- The Content-Security-Policy allows only this app's own scripts and connections only to this app and the two map hosts. There is no analytics and there are no third-party scripts on the page.
+What the limits do not stop:
 
-What is not protected:
+- Someone with several networks, such as home and mobile, gets two requests in each. The monthly cap still holds.
+- People behind one address, such as an office, share its two requests.
+- Next.js passes on the `X-Forwarded-For` header that the browser sent, so a visitor could make up an address. On your own computer this does not matter. On the internet put a proxy in front of Next.js that writes the real address into this header, such as nginx with `proxy_set_header X-Forwarded-For $remote_addr;`. If the proxy, Next.js and the server are not on one computer, set the addresses of the proxies in `--forwarded-allow-ips` too.
 
-- Browser extensions, malware and anyone with access to the open tab or its developer tools can read the key.
-- A malicious npm package in the build would run as this app's own code.
-- The clipboard keeps the key if it was pasted.
-- The development server has a weaker policy (`unsafe-eval` and inline styles), which Next.js needs in development.
+## Privacy
 
-The limit of two requests is counted in the tab and resets on reload. The server does not check it yet.
+- The message goes to Anthropic without the coordinates typed in it, together with the monthly weather numbers of the center of the plot, rounded to 0.1°. The plot itself is not sent there. Anthropic processes this data under [its own terms](https://www.anthropic.com/legal/commercial-terms).
+- The app does not store messages and plots.
+- The `visitor` cookie holds a random number and lives for a year. The page cannot read it. The server stores only hashes of this number and of the IP address, with the month and the cost of each request. The log in the terminal shows the IP address of each request.
+- The key of the owner is only on the server. It goes to Anthropic and nowhere else, and never to the browser.
+- The Content-Security-Policy allows only this app's own scripts and connections only to this app and the two map hosts. There is no analytics and there are no third-party scripts on the page. The development server has a weaker policy (`unsafe-eval` and inline styles), which Next.js needs in development.
 
 ## Data
 
@@ -136,9 +166,9 @@ The limit of two requests is counted in the tab and resets on reload. The server
 | Coastline | [Land polygons](https://osmdata.openstreetmap.de/data/land-polygons.html) made from [OpenStreetMap](https://www.openstreetmap.org/copyright) data of 2026-12-27 | ODbL 1.0 |
 | Map | [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL 1.0 (data) |
 | Satellite | [Sentinel-2 cloudless 2020](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): **non-commercial use only** |
-| Weather | [Open-Meteo](https://open-meteo.com/), [ERA5-Land](https://doi.org/10.24381/cds.e2161bac) (temperature) and [ERA5](https://doi.org/10.24381/cds.adbb2d47) (precipitation). Contains modified Copernicus Climate Change Service information; the monthly and annual numbers are calculated by this app | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the free API is for **non-commercial use only** |
+| Weather | [Open-Meteo](https://open-meteo.com/), [ERA5-Land](https://doi.org/10.24381/cds.e2161bac) (temperature, snow and soil moisture) and [ERA5](https://doi.org/10.24381/cds.adbb2d47) (precipitation). Contains modified Copernicus Climate Change Service information; the monthly and annual numbers are calculated by this app | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the free API is for **non-commercial use only** |
 
-Only the point of the weather, rounded to 0.1°, is sent to Open-Meteo, and it is sent by the server, not by the browser. The free limit is 600 calls a minute, 5,000 an hour and 10,000 a day. Ten years of data for one new point count as about 78 calls, so about 7 new points a minute, 63 an hour and 127 a day. Repeated points are not requested again until the climate server restarts.
+Only the point of the weather, rounded to 0.1°, is sent to Open-Meteo, and it is sent by the server, not by the browser. The free limit is 600 calls a minute, 5,000 an hour and 10,000 a day. Five years of six variables for one new point count as about 78 calls (an estimate from the published rules), so about 7 new points a minute, 64 an hour and 128 a day. The last 100 points are not requested again until the climate server restarts.
 
 `src/common/components/map/data/boundaries.json` (1.8 MB, about 560 KB compressed) is a TopoJSON file with the oblasts, the country outline (`ukraine`) and the borders between oblasts (`borders`), all cut along the coast. They share the same lines, so their edges always match. The original lines were simplified by at most 2 m.
 

@@ -8,7 +8,6 @@ export const TOUR_STEPS: TourStep[] = [
   "oblast",
   "demoNotice",
   "messageForm",
-  "apiKey",
 ];
 
 export const TOUR_COOKIE = "tour=seen";

@@ -3,9 +3,9 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+api/usage.sqlite3*
 .DS_Store
 public/maplibre/
 .venv/
 __pycache__/
-.pytest_cache/
 .ruff_cache/

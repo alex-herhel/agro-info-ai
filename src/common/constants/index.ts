@@ -16,5 +16,4 @@ export const TOUR_TARGETS = {
   oblast: "oblast",
   demoNotice: "demo-notice",
   messageForm: "message-form",
-  apiKey: "api-key",
 };

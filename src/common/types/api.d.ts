@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/chat/limit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Limit */
+        get: operations["get_limit_api_chat_limit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/chat": {
         parameters: {
             query?: never;
@@ -13,8 +30,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Chat Reply */
-        post: operations["create_chat_reply_api_chat_post"];
+        /** Stream Chat Reply */
+        post: operations["stream_chat_reply_api_chat_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25,13 +42,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** Center */
-        Center: {
-            /** Latitude */
-            latitude: number;
-            /** Longitude */
-            longitude: number;
-        };
         /** ChartBlock */
         ChartBlock: {
             /**
@@ -41,35 +51,62 @@ export interface components {
             type: "chart";
             metric: components["schemas"]["ChartMetric"];
             /** Series */
-            series: components["schemas"]["ChartSeries"][];
+            series: components["schemas"]["YearValues"][];
         };
         /**
          * ChartMetric
          * @enum {string}
          */
-        ChartMetric: "temperature" | "precipitation" | "frost_days";
-        /** ChartSeries */
-        ChartSeries: {
-            /** Monthly */
-            monthly: number[];
-            /** Annual */
-            annual: number;
-            /** From Year */
-            from_year: number;
-            /** To Year */
-            to_year: number;
-        };
+        ChartMetric: "temperature" | "precipitation" | "lowest_temperature" | "frost_days" | "hot_days" | "snow_days" | "soil_moisture";
         /** ChatRequest */
         ChatRequest: {
             /** Message */
             message: string;
-            /** Selection */
-            selection: (components["schemas"]["PlotSelection"] | components["schemas"]["OblastSelection"]) | null;
+            /** Plot */
+            plot: [
+                number,
+                number
+            ][] | null;
+            /** @default en */
+            language: components["schemas"]["Language"];
         };
-        /** ChatResponse */
-        ChatResponse: {
-            /** Blocks */
-            blocks: (components["schemas"]["SelectionBlock"] | components["schemas"]["ChartBlock"] | components["schemas"]["WarningBlock"])[];
+        /** CostBlock */
+        CostBlock: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "cost";
+            /** Steps */
+            steps: components["schemas"]["CostStep"][];
+            /** Total Usd */
+            total_usd: number;
+        };
+        /** CostStep */
+        CostStep: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "classify" | "write_answer";
+            /** Model */
+            model: string;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Usd */
+            usd: number;
+        };
+        /** DeltaEvent */
+        DeltaEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "delta";
+            /** Text */
+            text: string;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -94,61 +131,54 @@ export interface components {
             detail: string;
         };
         /**
-         * OblastCode
+         * Language
          * @enum {string}
          */
-        OblastCode: "UA-05" | "UA-07" | "UA-09" | "UA-12" | "UA-14" | "UA-18" | "UA-21" | "UA-23" | "UA-26" | "UA-30" | "UA-32" | "UA-35" | "UA-40" | "UA-43" | "UA-46" | "UA-48" | "UA-51" | "UA-53" | "UA-56" | "UA-59" | "UA-61" | "UA-63" | "UA-65" | "UA-68" | "UA-71" | "UA-74" | "UA-77";
-        /** OblastSelection */
-        OblastSelection: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "oblast";
-            code: components["schemas"]["OblastCode"];
+        Language: "en" | "uk";
+        /** RequestLimit */
+        RequestLimit: {
+            /** Total */
+            total: number;
+            /** Left */
+            left: number;
         };
-        /** PlotSelection */
-        PlotSelection: {
+        /** ResultEvent */
+        ResultEvent: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            kind: "plot";
-            /** Points */
-            points: [
-                number,
-                number
-            ][];
+            type: "result";
+            /** Blocks */
+            blocks: (components["schemas"]["ChartBlock"] | components["schemas"]["WarningBlock"] | components["schemas"]["TextBlock"] | components["schemas"]["CostBlock"])[];
         };
-        /** SelectedOblast */
-        SelectedOblast: {
+        /** StageEvent */
+        StageEvent: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            kind: "oblast";
-            code: components["schemas"]["OblastCode"];
+            type: "stage";
+            stage: components["schemas"]["StepName"];
         };
-        /** SelectedPlot */
-        SelectedPlot: {
+        /**
+         * StepName
+         * @enum {string}
+         */
+        StepName: "classify" | "fetch_weather" | "write_answer";
+        /** TextBlock */
+        TextBlock: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            kind: "plot";
-            /** Point Count */
-            point_count: number;
-            center: components["schemas"]["Center"];
-        };
-        /** SelectionBlock */
-        SelectionBlock: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "selection";
-            /** Selection */
-            selection: (components["schemas"]["SelectedPlot"] | components["schemas"]["SelectedOblast"]) | null;
+            type: "text";
+            /** Text */
+            text: string;
+            /** From Year */
+            from_year: number;
+            /** To Year */
+            to_year: number;
         };
         /** WarningBlock */
         WarningBlock: {
@@ -163,7 +193,16 @@ export interface components {
          * WarningCode
          * @enum {string}
          */
-        WarningCode: "oblast_single_point" | "large_plot" | "weather_unavailable";
+        WarningCode: "plot_required" | "not_configured" | "no_requests_left" | "budget_reached" | "off_topic" | "weather_unavailable" | "refused" | "ai_unavailable" | "large_plot";
+        /** YearValues */
+        YearValues: {
+            /** Year */
+            year: number;
+            /** Monthly */
+            monthly: number[];
+            /** Annual */
+            annual: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -173,7 +212,27 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    create_chat_reply_api_chat_post: {
+    get_limit_api_chat_limit_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestLimit"];
+                };
+            };
+        };
+    };
+    stream_chat_reply_api_chat_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -192,7 +251,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChatResponse"];
+                    "application/jsonl": unknown;
                 };
             };
             /** @description Unprocessable Entity */

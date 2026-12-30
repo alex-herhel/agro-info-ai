@@ -11,12 +11,15 @@ export type CoordinatesResult =
 
 type ApiSchemas = components["schemas"];
 
+export type ChatEvent =
+  | ApiSchemas["StageEvent"]
+  | ApiSchemas["DeltaEvent"]
+  | ApiSchemas["ResultEvent"];
 export type ChatRequest = ApiSchemas["ChatRequest"];
-export type ChatResponse = ApiSchemas["ChatResponse"];
-export type OblastCode = ApiSchemas["OblastCode"];
+export type RequestLimit = ApiSchemas["RequestLimit"];
 
-/** The plot or the oblast a chat message is about. */
-export type Selection = ChatRequest["selection"];
+/** The plot a chat message is about. */
+export type Plot = ChatRequest["plot"];
 
 export type Language = "uk" | "en";
 
