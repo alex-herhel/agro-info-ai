@@ -4,6 +4,7 @@ A Next.js app (TypeScript, Tailwind CSS, MapLibre GL) and its server in `api/` (
 
 ```
 public/mascot/          the picture of Kolos
+docs/images/            pictures for the README
 scripts/                copies the MapLibre worker to public/maplibre/ before dev and build
   api-types/            a separate package that generates src/common/types/api.d.ts from the server
 constants.ts            security headers and the server address used by next.config.ts
@@ -39,10 +40,10 @@ api/
   scripts/              development only, the app never imports it
     fake_chat/          the server with a fake model, for the check-chat skill
 src/
-  app/                  the page, the layout, their styles and icon.svg (tab icon and logo)
+  app/                  the two pages, the layout, their styles and icon.svg (tab icon and logo)
   proxy.ts              Content-Security-Policy; its constants are in src/constants.ts
   common/
-    components/<name>/  one part of the page: chat, map, tour, header, footer
+    components/<name>/  one part of the page: chat, map, tour, header, footer, about
       components/       React components
       hooks/
       utils/

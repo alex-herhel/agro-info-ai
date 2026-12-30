@@ -45,6 +45,6 @@ async def stream_reply(
     # `finally` runs also when the visitor leaves: Python then stops this function at its `await`
     # or `yield`.
     finally:
-        settle_request(request_id, reply, unfinished_step)
+        reply.is_counted = settle_request(request_id, reply, unfinished_step)
 
     yield reply

@@ -1,7 +1,7 @@
 import type { ChatEvent } from "@/common/types";
 
-type Block = Extract<ChatEvent, { type: "result" }>["blocks"][number];
-export type Blocks = Block[];
+export type ServerResult = Extract<ChatEvent, { type: "result" }>;
+type Block = ServerResult["blocks"][number];
 export type ChartBlock = Extract<Block, { type: "chart" }>;
 export type TextBlock = Extract<Block, { type: "text" }>;
 export type CostBlock = Extract<Block, { type: "cost" }>;
@@ -26,7 +26,8 @@ export type Chart = {
   years: ChartYear[];
 };
 
-export type ChartGroup = { charts: Chart[]; source: string };
+/** `sourceLabel` and `source` are the texts before and after the link to the weather source. */
+export type ChartGroup = { charts: Chart[]; sourceLabel: string; source: string };
 
 export type CostStep = { name: string; details: string; price: string };
 
@@ -47,6 +48,8 @@ export type MessagePlace = Message["author"] | "charts";
 
 /** What the server or the app says to a message. */
 export type Reply = {
+  /** Marks the prepared example. */
+  label?: string;
   text: string;
   answer?: Answer;
   chartGroup?: ChartGroup | null;
@@ -54,6 +57,9 @@ export type Reply = {
 };
 
 export type Message = Reply & { id: number; author: "user" | "assistant" };
+
+/** Why the chat takes no questions. The texts are the warnings with the same codes. */
+export type LockReason = "no_requests_left" | "budget_reached";
 
 /** What the server is doing while the chat waits. */
 export type WaitingStage = Extract<ChatEvent, { type: "stage" }>["stage"];

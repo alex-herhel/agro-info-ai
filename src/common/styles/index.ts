@@ -1,6 +1,8 @@
 export const focusRingStyle =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700";
 
+export const textLinkStyle = `underline underline-offset-2 hover:no-underline ${focusRingStyle}`;
+
 /** A field shows focus with its own border, without a second line around it. */
 export const focusBorderWithinStyle = "transition-colors focus-within:border-green-700";
 

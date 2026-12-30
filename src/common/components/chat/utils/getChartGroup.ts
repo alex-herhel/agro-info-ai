@@ -65,6 +65,7 @@ export function getChartGroup(blocks: ChartBlock[], language: Language): ChartGr
 
   return {
     charts: blocks.map((block) => getChart(block, language)),
+    sourceLabel: CHAT_TEXTS[language].charts.sourceLabel,
     source: CHAT_TEXTS[language].charts.source,
   };
 }

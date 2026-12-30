@@ -4,6 +4,7 @@ import {
   answerNoteStyle,
   authorStyles,
   messageItemStyle,
+  messageLabelStyle,
   messagePlaceStyles,
 } from "../styles";
 import type { Message } from "../types";
@@ -19,6 +20,7 @@ export const MessageItem = memo(function MessageItem({ message }: { message: Mes
     <div
       className={`${messageItemStyle} ${messagePlaceStyles[place]} ${authorStyles[message.author]}`}
     >
+      {message.label && <p className={messageLabelStyle}>{message.label}</p>}
       {message.text && <p>{message.text}</p>}
       {message.answer && (
         <div>

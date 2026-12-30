@@ -141,6 +141,8 @@ export interface components {
             total: number;
             /** Left */
             left: number;
+            /** Is Budget Reached */
+            is_budget_reached: boolean;
         };
         /** ResultEvent */
         ResultEvent: {
@@ -151,6 +153,8 @@ export interface components {
             type: "result";
             /** Blocks */
             blocks: (components["schemas"]["ChartBlock"] | components["schemas"]["WarningBlock"] | components["schemas"]["TextBlock"] | components["schemas"]["CostBlock"])[];
+            /** Is Counted */
+            is_counted: boolean;
         };
         /** StageEvent */
         StageEvent: {

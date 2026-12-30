@@ -50,3 +50,5 @@ class Reply(BaseModel):
     cost_steps: list[CostStep] = []
     # A call ended without its token numbers, but Anthropic may still charge for it.
     is_cost_unknown: bool = False
+    # The message was taken from the visitor's requests.
+    is_counted: bool = False

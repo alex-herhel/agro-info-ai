@@ -19,4 +19,8 @@ export type Plot = ChatRequest["plot"];
 
 export type Language = "uk" | "en";
 
+export type Link = { name: string; url: string };
+
+export type DataSource = Link & { license?: Link };
+
 export type TourTarget = keyof typeof TOUR_TARGETS;

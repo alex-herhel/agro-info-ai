@@ -15,7 +15,7 @@ Flow: the code checks that there is a plot -> Claude Haiku checks the question c
 ## Behaviour that must not regress
 
 - The owner's Anthropic key is read from the environment on the server and goes only to Anthropic. It is never logged, stored, sent to the browser, or put in an error text, an event, a trace or the state of the graph.
-- The message and the plot are sent only to this app's servers, used for one request, never stored or logged. Anthropic gets the message as typed and the monthly weather numbers of the center of the plot, rounded to 0.1°; the plot never goes there. Only that rounded point is sent to Open-Meteo. Its monthly numbers stay in the memory of the MCP server until restart. Coordinates never appear in logs, events, responses or error texts.
+- The message and the plot are sent only to this app's servers, used for one request, never stored or logged. Anthropic gets the message as typed and the monthly weather numbers of the center of the plot, rounded to 0.1°; the plot never goes there. Only that rounded point is sent to Open-Meteo. Its monthly numbers stay in the memory of the MCP server until restart. The plot's coordinates never appear in logs, events, responses or error texts.
 - Every reply that used a model shows its cost, step by step; only a call that broke off, such as a timeout, has no numbers. No model is called without a plot, without the server's secrets, over the visitor's limit or over the daily or monthly cap.
 - Each visitor has a limited number of requests and all visitors together daily and monthly spending limits; the server enforces both and stores no raw identifying data. If the storage fails, nobody gets an answer.
 - The Content-Security-Policy allows only this app and the two map hosts.

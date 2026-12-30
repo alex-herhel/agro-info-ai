@@ -60,12 +60,12 @@ The response is `application/jsonl`: one JSON object per line.
 {"type":"stage","stage":"write_answer"}
 {"type":"delta","text":"These years "}
 {"type":"delta","text":"suit wheat."}
-{"type":"result","blocks":[...]}
+{"type":"result","blocks":[...],"is_counted":true}
 ```
 
 - `stage`: this step has started.
 - `delta`: the next piece of the answer.
-- `result` comes once and is always the last line. Its `blocks` are the whole reply, so the pieces are only a preview. A response that ends without it has failed.
+- `result` comes once and is always the last line. Its `blocks` are the whole reply, so the pieces are only a preview. `is_counted` says whether this message was taken from the visitor's requests. A response that ends without it has failed.
 - `Cache-Control: no-transform` tells proxies not to compress the stream, because compression can hold the pieces back.
 
 The blocks (the numbers are examples):
@@ -91,7 +91,7 @@ The status is 200 with all of these warnings:
 | `plot_required` | There is no plot |
 | `not_configured` | The key or the salt is not set |
 | `no_requests_left` | The visitor has used all requests of this month |
-| `budget_reached` | The daily or the monthly spending limit is reached. The chat asks to try again later |
+| `budget_reached` | The daily or the monthly spending limit is reached. The chat is locked and says that it opens again later |
 | `off_topic` | The question did not pass `classify` |
 | `weather_unavailable` | Open-Meteo or the climate server did not answer |
 | `refused` | The model refused to answer |
@@ -102,7 +102,7 @@ If the weather has arrived but `write_answer` failed, three default charts are s
 
 ## `GET /api/chat/limit`
 
-Returns `total`, the visitor's requests per month, and `left`, how many of them remain. It does not include the spending limits.
+Returns `total`, the visitor's requests per month, and `left`, how many of them remain. `is_budget_reached` says whether the daily or the monthly spending limit is reached, so the chat can say it in advance; the amounts are not in the response. Reading takes no write lock.
 
 ## Health
 
@@ -110,7 +110,7 @@ Returns `total`, the visitor's requests per month, and `left`, how many of them 
 
 ## Limits
 
-Each visitor has a limited number of requests per month, and all visitors together have a daily and a monthly spending limit. Without free requests the chat is locked until the next month.
+Each visitor has a limited number of requests per month, and all visitors together have a daily and a monthly spending limit. Without free requests the chat is locked until the next month, and at the spending limit for everybody.
 
 A file of counters made before the daily limit is upgraded by the server at the next chat request. Its old requests count only towards the month.
 

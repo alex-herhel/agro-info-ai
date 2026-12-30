@@ -1,7 +1,7 @@
 import type { ChatEvent, ChatRequest } from "@/common/types";
 
 import { CHAT_API_PATH, CHAT_API_TIMEOUT } from "../constants";
-import type { Blocks, WaitingStage } from "../types";
+import type { ServerResult, WaitingStage } from "../types";
 
 import { getLines } from "./getLines";
 
@@ -11,11 +11,11 @@ type ProgressOptions = {
   showAnswer: (answer: string) => void;
 };
 
-/** Shows the progress while the reply arrives and returns its blocks. Throws if there is no whole reply. */
+/** Shows the progress while the reply arrives and returns its result. Throws if there is no whole reply. */
 export async function sendChatRequest(
   request: ChatRequest,
   { showStage, showAnswer }: ProgressOptions,
-): Promise<Blocks> {
+): Promise<ServerResult> {
   const response = await fetch(CHAT_API_PATH, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -29,7 +29,7 @@ export async function sendChatRequest(
       const event: ChatEvent = JSON.parse(line);
 
       if (event.type === "result") {
-        return event.blocks;
+        return event;
       }
 
       if (event.type === "stage") {

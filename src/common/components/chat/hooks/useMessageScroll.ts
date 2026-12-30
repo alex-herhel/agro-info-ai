@@ -8,6 +8,8 @@ type MessageScrollOptions = {
   scrollAreaRef: RefObject<HTMLDivElement | null>;
   messages: Message[];
   isWaiting: boolean;
+  /** One more line under the waiting indicator. */
+  isWeatherSlow: boolean;
   draft: string | null;
 };
 
@@ -20,6 +22,7 @@ export function useMessageScroll({
   scrollAreaRef,
   messages,
   isWaiting,
+  isWeatherSlow,
   draft,
 }: MessageScrollOptions) {
   /** Where the app left the view of a growing answer. */
@@ -45,5 +48,5 @@ export function useMessageScroll({
     if (!draft) {
       draftScrollTopRef.current = null;
     }
-  }, [listRef, scrollAreaRef, messages, isWaiting, draft]);
+  }, [listRef, scrollAreaRef, messages, isWaiting, isWeatherSlow, draft]);
 }

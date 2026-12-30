@@ -1,7 +1,7 @@
 import type { Language } from "@/common/types";
 
 import { CHAT_TEXTS } from "../texts";
-import type { Answer, Blocks, Reply, TextBlock } from "../types";
+import type { Answer, Reply, ServerResult, TextBlock } from "../types";
 
 import { getChartGroup } from "./getChartGroup";
 import { getCostSummary } from "./getCostSummary";
@@ -14,14 +14,19 @@ function getAnswer(block: TextBlock, hasCharts: boolean, language: Language): An
   return { text: block.text, note };
 }
 
-export function getServerReply(blocks: Blocks, language: Language): Reply {
-  const { warnings } = CHAT_TEXTS[language];
+/** A reply without an answer says whether the request was counted. */
+export function getServerReply({ blocks, is_counted }: ServerResult, language: Language): Reply {
+  const { warnings, replies } = CHAT_TEXTS[language];
   const answerBlock = blocks.find((block) => block.type === "text");
   const costBlock = blocks.find((block) => block.type === "cost");
   const chartBlocks = blocks.filter((block) => block.type === "chart");
   const warningTexts = blocks
     .filter((block) => block.type === "warning")
     .map((block) => warnings[block.code]);
+
+  if (!answerBlock) {
+    warningTexts.push(is_counted ? replies.counted : replies.notCounted);
+  }
 
   return {
     text: warningTexts.join("\n\n"),
