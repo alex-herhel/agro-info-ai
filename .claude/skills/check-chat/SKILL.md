@@ -32,6 +32,7 @@ ask 'Is it good for wheat?' null
 ask 'Is it good for wheat?' "$PLOT"
 ask 'Tell me a joke' "$PLOT"
 ask 'Is it good for corn?' "$PLOT"
+ask 'Is it good for barley?' "$PLOT"
 
 kill $API_PID $MCP_PID
 cat "$LOGS/api.log" "$LOGS/mcp.log"
@@ -44,6 +45,7 @@ cat "$LOGS/api.log" "$LOGS/mcp.log"
 | No plot | Only the warning `plot_required` | the full limit |
 | Question about farming | The stages `classify`, `fetch_weather`, `write_answer`, several `delta`, then three charts, the text and the cost of two steps with the total | one less |
 | Off topic (the word "joke") | The stage `classify`, the warning `off_topic`, the cost of one step | one less again |
+| Another question about farming | The same as for the first question about farming | one less again |
 | Limit reached | Only the warning `no_requests_left`, no stages | none |
 
 The logs must hold no message, no coordinates and no key.
@@ -52,7 +54,7 @@ The logs must hold no message, no coordinates and no key.
 
 ## In the browser
 
-Only if the web app changed. Next.js runs one development server per folder, so if the owner's is running, use a clean clone with `npm ci`. Start the two servers above without the `kill`, then run `AGRO_INFO_API_URL=http://127.0.0.1:8011 npx next dev -H 127.0.0.1 -p 3011`. Look at the same four cases in Ukrainian and English. When the limit is reached, restart the fake server on 8011 to start from zero. Stop your three processes by PID.
+Only if the web app changed. Next.js runs one development server per folder, so if the owner's is running, use a clean clone with `npm ci`. Start the two servers above without the `kill`, then run `AGRO_INFO_API_URL=http://127.0.0.1:8011 npx next dev -H 127.0.0.1 -p 3011`. Look at the same cases in Ukrainian and English. When the limit is reached, restart the fake server on 8011 to start from zero. Stop your three processes by PID.
 
 ## Report
 

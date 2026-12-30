@@ -9,7 +9,8 @@ const EN_TEXTS = {
     fetch_weather: "Getting the weather…",
     write_answer: "Thinking…",
   },
-  locked: "You have no requests left. This is a demo, so the number of answers is limited.",
+  locked:
+    "You have no requests left this month. This is a demo, so the number of answers is limited.",
   form: {
     inputLabel: "Message",
     send: "Send",
@@ -19,10 +20,10 @@ const EN_TEXTS = {
   demo: {
     title: "Demo version",
     about:
-      "Select a plot and ask how its weather suits farming. The number of AI answers is limited: every message that AI has checked counts, even one that is off topic.",
+      "Select a plot and ask how its weather suits farming. The number of AI answers per month is limited: every message that AI has checked counts, even one that is off topic.",
     privacy:
       "Your message (without typed coordinates) and the monthly weather numbers of the plot, taken for a point rounded to 0.1°, are sent to Anthropic. To count requests, we use a cookie and store a hash of your IP address.",
-    left: (left: number, total: number) => `Requests left: ${left} of ${total}`,
+    left: (left: number, total: number) => `Requests per month: ${total}, left: ${left}`,
   },
   answerNote: (fromYear: number, toYear: number) =>
     `AI assessment from the weather of ${fromYear}-${toYear}; soil was not considered`,
@@ -64,8 +65,8 @@ const EN_TEXTS = {
       "To use the chat, first select the plot we will work with: draw it on the map or type at least three points, for example: 49.60, 31.50; 49.60, 31.52; 49.59, 31.52. An oblast alone is not enough.",
     not_configured: "The demo is not configured yet, so there are no AI answers.",
     no_requests_left:
-      "You have no requests left. This is a demo, so the number of answers is limited.",
-    budget_reached: "The demo has reached its spending limit for this month. Come back next month.",
+      "You have no requests left this month. This is a demo, so the number of answers is limited.",
+    budget_reached: "The demo has reached its spending limit. Please try again later.",
     off_topic:
       "This does not look like a question I can answer. I can tell how the weather of the last 5 years on your plot suits farming and growing plants. For example: can I sow sunflower here?",
     weather_unavailable:
@@ -105,7 +106,7 @@ const UK_TEXTS: ChatTexts = {
     fetch_weather: "Отримуємо погоду…",
     write_answer: "Думаю…",
   },
-  locked: "Запити закінчилися. Це демоверсія, тому кількість відповідей обмежена.",
+  locked: "Запити на цей місяць закінчилися. Це демоверсія, тому кількість відповідей обмежена.",
   form: {
     inputLabel: "Повідомлення",
     send: "Надіслати",
@@ -115,10 +116,10 @@ const UK_TEXTS: ChatTexts = {
   demo: {
     title: "Демоверсія",
     about:
-      "Виберіть ділянку й запитайте, наскільки її погода підходить для землеробства. Кількість відповідей ШІ обмежена: враховується кожне повідомлення, яке перевірив ШІ, навіть не за темою.",
+      "Виберіть ділянку й запитайте, наскільки її погода підходить для землеробства. Кількість відповідей ШІ на місяць обмежена: враховується кожне повідомлення, яке перевірив ШІ, навіть не за темою.",
     privacy:
       "Ваше повідомлення (без введених координат) і місячні показники погоди ділянки, взяті для точки з округленням до 0,1°, надсилаються в Anthropic. Щоб рахувати запити, ми використовуємо cookie та зберігаємо хеш вашої IP-адреси.",
-    left: (left, total) => `Залишилося запитів: ${left} з ${total}`,
+    left: (left, total) => `Запитів на місяць: ${total}, залишилося: ${left}`,
   },
   answerNote: (fromYear, toYear) =>
     `Оцінка ШІ за погодою за ${fromYear}–${toYear} роки; ґрунт не враховано`,
@@ -159,9 +160,9 @@ const UK_TEXTS: ChatTexts = {
     plot_required:
       "Для роботи чату спочатку виберіть ділянку, з якою працюватимемо: виділіть її на мапі або введіть щонайменше три точки, наприклад: 49.60, 31.50; 49.60, 31.52; 49.59, 31.52. Лише області недостатньо.",
     not_configured: "Демоверсію ще не налаштовано, тому відповідей ШІ немає.",
-    no_requests_left: "Запити закінчилися. Це демоверсія, тому кількість відповідей обмежена.",
-    budget_reached:
-      "Демоверсія вичерпала ліміт витрат на цей місяць. Завітайте наступного місяця.",
+    no_requests_left:
+      "Запити на цей місяць закінчилися. Це демоверсія, тому кількість відповідей обмежена.",
+    budget_reached: "Демоверсія вичерпала ліміт витрат. Спробуйте пізніше.",
     off_topic:
       "Схоже, на це запитання я не можу відповісти. Я можу оцінити, наскільки погода за останні 5 років на вашій ділянці підходить для землеробства та вирощування рослин. Наприклад: чи можна тут сіяти соняшник?",
     weather_unavailable:

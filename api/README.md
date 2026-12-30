@@ -90,8 +90,8 @@ The status is 200 with all of these warnings:
 |---|---|
 | `plot_required` | There is no plot |
 | `not_configured` | The key or the salt is not set |
-| `no_requests_left` | The visitor has used all requests |
-| `budget_reached` | The monthly spending limit is reached |
+| `no_requests_left` | The visitor has used all requests of this month |
+| `budget_reached` | The daily or the monthly spending limit is reached. The chat asks to try again later |
 | `off_topic` | The question did not pass `classify` |
 | `weather_unavailable` | Open-Meteo or the climate server did not answer |
 | `refused` | The model refused to answer |
@@ -102,13 +102,19 @@ If the weather has arrived but `write_answer` failed, three default charts are s
 
 ## `GET /api/chat/limit`
 
-`{ "total": 2, "left": 1 }`: the requests of this visitor. It does not include the monthly spending limit.
+Returns `total`, the visitor's requests per month, and `left`, how many of them remain. It does not include the spending limits.
+
+## Health
+
+`GET /api/health` on the API and `GET /health` on the climate server return `{ "status": "ok" }` when the server is alive. They do not check the counters, the weather or the model.
 
 ## Limits
 
-Each visitor has a limited number of requests, and all visitors together have a monthly spending limit. Without free requests the chat is locked.
+Each visitor has a limited number of requests per month, and all visitors together have a daily and a monthly spending limit. Without free requests the chat is locked until the next month.
 
-Before putting the app on the internet, place a reverse proxy in front of it that sets the visitor's address itself.
+A file of counters made before the daily limit is upgraded by the server at the next chat request. Its old requests count only towards the month.
+
+Before putting the app on the internet, place a reverse proxy in front of it that sets the visitor's address itself, and name the proxy in `FORWARDED_ALLOW_IPS`.
 
 ## Models and cost
 
@@ -156,7 +162,7 @@ They are defined in `METRIC_RULES`.
 
 ## Errors and privacy
 
-- Every error is `application/problem+json` (RFC 9457) with `"service": "agro-info-ai"`. It names the wrong field and never repeats the input.
+- Every error is `application/problem+json` (RFC 9457) with `"service": "agro-info-ai"`. It names the wrong field and never repeats the input. Status 400 means that the request could not be accepted.
 - The key goes to `https://api.anthropic.com` and nowhere else. It is not in the state of the graph, events, logs or error texts. LangSmith tracing is off even when its environment variables are set, and `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` are ignored.
 - Anthropic gets the message, the monthly weather numbers of the rounded point, the date and the language, not the plot. `coordinates.py` first replaces typed coordinates with `[coordinates]`. It knows the usual forms, such as `49.60, 31.50`, `49°36'12"N` or `latitude 49.6`; coordinates written in words, a cadastral number or an address stay in the message.
 - Messages and coordinates are never stored or logged. The coordinates are not in the state of the graph or in the response. Only the rounded point goes to Open-Meteo, and only the monthly weather numbers of that point are kept in memory.

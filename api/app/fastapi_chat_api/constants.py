@@ -9,6 +9,8 @@ CHAT_ERROR_RESPONSES: dict[int | str, dict] = {
 # A proxy that compresses the stream could hold back its pieces until there are enough of them.
 STREAM_HEADERS = {"Cache-Control": "no-transform"}
 
+INVALID_ADDRESS_DETAIL = "The address of the visitor is invalid."
+
 VISITOR_COOKIE = "visitor"
 VISITOR_COOKIE_SECONDS = 365 * 24 * 60 * 60
 
