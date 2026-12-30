@@ -3,7 +3,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field
 from pydantic.json_schema import SkipJsonSchema
 
-from .constants import MONTHS_IN_YEAR
+from .constants import MONTHS_IN_YEAR, ChartMetric
 
 MonthlyValues = Annotated[list[float], Field(min_length=MONTHS_IN_YEAR, max_length=MONTHS_IN_YEAR)]
 
@@ -25,7 +25,8 @@ class ErrorResponse(BaseModel):
     )
 
 
-class ClimateMetric(BaseModel):
+class YearValues(BaseModel):
+    year: int
     monthly: MonthlyValues
     annual: float
 
@@ -34,6 +35,4 @@ class ClimateMetric(BaseModel):
 class Climate(BaseModel):
     from_year: int
     to_year: int
-    temperature: ClimateMetric
-    precipitation: ClimateMetric
-    frost_days: ClimateMetric
+    metrics: dict[ChartMetric, list[YearValues]]

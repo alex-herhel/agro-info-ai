@@ -4,15 +4,14 @@ version = "0.1.0"
 description = "JSON API of AgroInfo"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.25.0",
     "fastapi>=0.170.2",
     "httpx>=0.29.0",
+    "jiter>=0.21.0",
+    "langgraph>=1.3.6",
     "mcp>=2.4.1",
     "uvicorn>=0.58.0",
 ]
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 99
@@ -20,11 +19,7 @@ line-length = 99
 [tool.ruff.lint]
 select = ["E", "F", "I", "W", "ANN201", "ANN202"]
 
-[tool.ruff.lint.per-file-ignores]
-"tests/**" = ["ANN201", "ANN202"]
-
 [dependency-groups]
 dev = [
-    "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]

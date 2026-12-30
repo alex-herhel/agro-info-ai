@@ -1,98 +1,162 @@
 # API
 
-The server of AgroInfo: a JSON API under `/api`, and a separate climate server that speaks MCP. There is no database. The climate server calls [Open-Meteo](https://open-meteo.com/); the API calls only the climate server.
-How to install, run and test it is described in the [root README](../README.md).
+The server of AgroInfo: a JSON API under `/api`, and a separate climate server that speaks MCP. The API calls the climate server and Anthropic; the climate server calls [Open-Meteo](https://open-meteo.com/).
+How to install, configure and run it is described in the [root README](../README.md).
 
 ## Folders
 
-Paths are relative to `app/`; `main.py` creates the server and includes the routers.
+Paths are relative to `app/`; `main.py` creates the server. Every folder has its own `constants.py`.
 
-| Path | What is there |
+| Folder | What is there |
 |---|---|
-| `modules/chat/routers/` | The endpoint: `api_router.py` |
-| `modules/chat/schemas/` | Request and response models, limits and oblast codes |
-| `modules/chat/services/` | The center and the size of a plot (`selection.py`), the request to the climate server (`climate.py`), the points of the oblasts (`constants.py`) |
-| `modules/chat/responses/` | Turns the selection and the climate into the response |
-| `mcp_server/` | The climate server, a separate process: `main.py` creates it, `tools.py` holds its only tool, `climate.py` the saved results, `open_meteo.py` the request, `metrics.py` the calculations |
-| `common/` | Error handlers, the error format and the climate model used by both servers |
+| `fastapi_chat_api/` | The chat addresses (`api_router.py`), the request and response formats (`schemas.py`), the reply turned into events (`serializers.py`), the cookie and the address of the visitor (`visitor.py`) |
+| `harness/` | What surrounds the model: the way of every message (`chat_runner.py`, start here), the key and other settings (`settings.py`), the limits (`limits.py`), the counters in SQLite (`usage_store.py`, `queries.py`), tokens and dollars (`cost.py`), time limits and prices (`constants.py`) |
+| `langgraph_flow/` | The order of the steps (`graph.py`), what each step does (`steps.py`), what they pass to each other (`state.py`) |
+| `llm_connect/` | The only place that calls Claude (`client.py`), the settings of the two calls (`models.py`), the prompts (`prompts.py`), the messages for the model (`messages.py`), the answers it must return (`schemas.py`), removing typed coordinates (`coordinates.py`) |
+| `mcp_client/` | Asks the climate server for the weather of the plot |
+| `mcp_server/` | The climate server, a separate process: `main.py` creates it, `tools.py` holds its only tool, `climate.py` the saved results, `open_meteo.py` the request, `metrics.py` the monthly values of each year |
+| `common/` | What several folders use: error handlers, the climate models, the size and the center of a plot |
+
+## Path of a message
+
+1. `api_router.py` gets the body, already checked by `schemas.py`, and the visitor from `visitor.py`.
+2. `chat_runner.py` checks the plot, the key and the limits. If one of them fails, the reply is only a warning and no model is called. Otherwise it reserves the request.
+3. `graph.py` runs the steps. After a problem it stops:
+
+```
+classify -> fetch_weather -> write_answer
+```
+
+| Step | What it does |
+|---|---|
+| `classify` | The model gets only the question and returns `category` (`AGRO_QUESTION` or `NO_RELATED_QUESTION`) and `score` from 0 to 100. The question passes with `AGRO_QUESTION` and at least `MIN_AGRO_SCORE` (50) |
+| `fetch_weather` | Calls the climate server |
+| `write_answer` | The model gets the question and the table of all seven metrics, and returns `answer` and `charts`. New parts of the answer are sent on while it writes. Repeated charts are removed and at most four are kept |
+
+4. `chat_runner.py` saves the real cost, and `serializers.py` turns every part into an event.
 
 ## `POST /api/chat`
 
 ```json
 {
   "message": "Is this land good for wheat?",
-  "selection": { "kind": "plot", "points": [[31.50, 49.60], [31.52, 49.60], [31.52, 49.59]] }
+  "plot": [[31.50, 49.60], [31.52, 49.60], [31.52, 49.59]],
+  "language": "en"
 }
 ```
 
 - `message`: 1 to 4000 characters without the spaces around it.
-- `selection`: a plot, an oblast such as `{ "kind": "oblast", "code": "UA-51" }`, or `null`. It is required.
-- A plot has 3 to 1000 points inside the bounding box of Ukraine, longitude first.
+- `plot`: 3 to 1000 points inside the bounding box of Ukraine, longitude first, or `null`. It is required.
+- `language`: the language of the interface, `en` (default) or `uk`. The answer uses it only when the message has no words.
 - Unknown fields are refused.
 
-The response is a list of blocks. The first one is always `selection`, which says what the server received:
+The response is `application/jsonl`: one JSON object per line.
+
+```
+{"type":"stage","stage":"classify"}
+{"type":"stage","stage":"fetch_weather"}
+{"type":"stage","stage":"write_answer"}
+{"type":"delta","text":"These years "}
+{"type":"delta","text":"suit wheat."}
+{"type":"result","blocks":[...]}
+```
+
+- `stage`: this step has started.
+- `delta`: the next piece of the answer.
+- `result` comes once and is always the last line. Its `blocks` are the whole reply, so the pieces are only a preview. A response that ends without it has failed.
+- `Cache-Control: no-transform` tells proxies not to compress the stream, because compression can hold the pieces back.
+
+The blocks (the numbers are examples):
 
 ```json
+{ "type": "chart", "metric": "temperature", "series": [{ "year": 2021, "monthly": [-1.6, "...12 values"], "annual": 9.5 }] }
+{ "type": "warning", "code": "large_plot" }
+{ "type": "text", "text": "These years suit wheat.", "from_year": 2021, "to_year": 2025 }
 {
-  "blocks": [
-    {
-      "type": "selection",
-      "selection": {
-        "kind": "plot",
-        "point_count": 3,
-        "center": { "latitude": 49.595, "longitude": 31.51 }
-      }
-    }
-  ]
+  "type": "cost",
+  "steps": [
+    { "name": "classify", "model": "claude-haiku-5-5", "input_tokens": 400, "output_tokens": 20, "usd": 0.00005 },
+    { "name": "write_answer", "model": "claude-haiku-5-5", "input_tokens": 3000, "output_tokens": 400, "usd": 0.0005 }
+  ],
+  "total_usd": 0.00055
 }
 ```
 
-The center is the middle of the bounding box of the plot. For an oblast `selection` holds its code, without a selection it is `null` and there are no other blocks.
+The status is 200 with all of these warnings:
 
-With a selection there are three `chart` blocks, one for each `metric`: `temperature` (°C), `precipitation` (mm) and `frost_days`. `monthly` starts with January:
+| Code | Meaning | Counts as a request |
+|---|---|---|
+| `plot_required` | There is no plot | no |
+| `not_configured` | The key or the salt is not set | no |
+| `no_requests_left` | The visitor has used all requests | no |
+| `budget_reached` | The monthly cap is reached | no |
+| `off_topic` | The question did not pass `classify` | yes |
+| `weather_unavailable` | Open-Meteo or the climate server did not answer | yes |
+| `refused` | The model refused to answer | yes |
+| `ai_unavailable` | The model gave no usable answer, or the counters failed. The log has the type of the error, such as `AuthenticationError` for a wrong key | only if a model got the message |
+| `large_plot` | The plot is more than about 20 km across, the numbers are for its center | the answer counts |
 
-```json
-{
-  "type": "chart",
-  "metric": "temperature",
-  "series": [
-    {
-      "from_year": 2016,
-      "to_year": 2025,
-      "monthly": [-1.9, -0.5, 4.0, 10.5, 15.6, 21.3, 22.6, 22.4, 17.0, 10.4, 4.0, 0.4],
-      "annual": 10.5
-    }
-  ]
-}
-```
+If the weather has arrived but `write_answer` failed, three default charts are shown.
 
-A `warning` block, such as `{ "type": "warning", "code": "large_plot" }`, has one of these codes:
+## `GET /api/chat/limit`
 
-| Code | Meaning |
+`{ "total": 2, "left": 1 }`: the requests of this visitor. It does not include the monthly cap.
+
+## Limits
+
+- `usage.sqlite3` has one table with a row for each request: the month, two hashes and dollars. The number of requests of a visitor is the larger of two counts: rows with the same cookie and rows with the same address.
+- Checking and reserving happen in one transaction, so parallel requests cannot exceed the limit or the cap. The row first holds `RESERVED_USD`, and the real cost replaces it at the end. It stays if the cost is unknown: a timeout, a lost connection, a visitor who left.
+- The hashes are HMAC-SHA256 with `AGRO_INFO_IP_SALT`. An IPv6 address counts by its /64 network.
+- The address is `request.client`. Next.js puts it into `X-Forwarded-For`, but keeps a value that the visitor has sent. uvicorn uses the header only when the request comes from `--forwarded-allow-ips`, here this computer, and takes the last address that is not in that list.
+
+## Models and cost
+
+- Both calls use `claude-haiku-5-5` with low effort; `classify` runs without thinking. To change a model, edit `llm_connect/constants.py` and add its price to `MODEL_PRICES` in `harness/constants.py`.
+- The [prices](https://platform.claude.com/docs/en/about-claude/pricing) are $0.10 per million input tokens and $0.50 per million output tokens, for prompts up to 100,000 tokens. The thinking of the model counts as output.
+- The cost is an estimate from the tokens Anthropic reports. A call that timed out has no cost in the reply, although Anthropic may charge for it.
+- When the visitor leaves, the graph and the call to Anthropic are stopped.
+- `ANSWER_PROMPT` tells the model to judge only by the table, to name years and months, and to say that soil type, fertility and relief were not considered. Code does not check the text of the answer.
+
+## Time limits
+
+| What | Seconds |
 |---|---|
-| `oblast_single_point` | The numbers are for one point of the oblast |
-| `large_plot` | The plot is more than about 20 km across, the numbers are for its center |
-| `weather_unavailable` | There are no charts: Open-Meteo or the climate server did not answer. The status is still 200 |
+| `classify` | 10 |
+| Open-Meteo, inside the climate server | 20 |
+| `fetch_weather`, the whole request to the climate server | 21.5 |
+| `write_answer` | 20 |
+| All steps together | 51.5 |
+| The browser, for the whole reply | 55 |
+| Next.js, silence of the server | 30 |
+
+Every step starts with a `stage` event, so the silence is never longer than one step. Nothing is retried.
 
 ## Climate server
 
-The MCP server has one tool, `get_climate(latitude, longitude)`. It returns the averages of the last 10 full years; a year counts as full 7 days after its end.
+The MCP server has one tool, `get_climate(latitude, longitude)`. For each of the last 5 full years it returns 12 monthly values and the value of the year. A year counts as full 7 days after its end.
 
-- Temperature is the mean of the daily means. Precipitation is the average total of a month. A frost day has a minimum below 0 °C at a height of 2 m.
-- Missing days are skipped. If more than half of the days of a month are missing, the weather is unavailable.
-- The point is rounded to 0.1° before the request. The results of the last 500 points are kept in memory until the server restarts; failures are not kept.
-- Open-Meteo has 7 seconds to answer, the climate server 8.5 seconds, the browser waits 10. Nothing is retried.
-- The model is `era5_seamless`: temperature from ERA5-Land, precipitation from ERA5. In `era5_land` Open-Meteo has no precipitation.
+| Metric | A month and a year |
+|---|---|
+| `temperature` | Mean of the daily means, °C |
+| `precipitation` | Total, mm |
+| `lowest_temperature` | Lowest daily minimum, °C |
+| `frost_days` | Days with a minimum below 0 °C |
+| `hot_days` | Days with a maximum of 30 °C or more |
+| `snow_days` | Days with a mean snow depth of 1 cm or more |
+| `soil_moisture` | Mean moisture of the top 7 cm, % of volume |
+
+They are defined in `METRIC_RULES`.
+
+- The air temperature is at a height of 2 m.
+- Missing days are skipped and do not lower a total. If more than half of the days of a month are missing, the weather is unavailable.
+- The point is rounded to 0.1° before the request. The monthly numbers of the last 100 points are kept in memory until the server restarts; the daily weather and failures are not kept.
+- The model is `era5_seamless`: temperature, snow and soil moisture from ERA5-Land, precipitation from ERA5. In `era5_land` Open-Meteo has no precipitation.
 - It listens only on 127.0.0.1 and has no login, so do not open its port to a network.
-
-## Path of a request
-
-1. `api_router.create_chat_reply` gets the body, already checked by `schemas/api.py`.
-2. `services/climate.py` finds the point and calls the tool of the climate server. There `tools.py` calls `climate.py`, which returns a saved result or asks `open_meteo.py` and `metrics.py` for a new one.
-3. `responses/serializers.py` builds the response; `services/selection.py` finds the center of a plot.
-4. If the body is invalid, `common/handlers.py` returns the error.
 
 ## Errors and privacy
 
 - Every error is `application/problem+json` (RFC 9457) with `"service": "agro-info-ai"`. It names the wrong field and never repeats the input.
-- Messages and coordinates are used for one request and are never stored or logged. Only the rounded point goes to Open-Meteo, and only the climate of that point is kept in memory. If the weather fails, only the type of the error is logged. The access log holds only the address, the method, the path and the status. An unexpected error is logged with its type and the code lines it came from, without its message and values.
+- The key goes to `https://api.anthropic.com` and nowhere else. It is not in the state of the graph, events, logs or error texts. LangSmith tracing is off even when its environment variables are set, and `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` are ignored.
+- Anthropic gets the message, the monthly weather numbers of the rounded point, the date and the language, not the plot. `coordinates.py` first replaces typed coordinates with `[coordinates]`. It knows the usual forms, such as `49.60, 31.50`, `49°36'12"N` or `latitude 49.6`; coordinates written in words, a cadastral number or an address stay in the message.
+- Messages and coordinates are never stored or logged. The coordinates are not in the state of the graph or in the response. Only the rounded point goes to Open-Meteo, and only the monthly weather numbers of that point are kept in memory.
+- If the weather, the model or the counters fail, only the type of the error is logged. The access log in the terminal holds the IP address, the method, the path and the status. An unexpected error is logged with its type and the code lines it came from, without its message and values.

@@ -1,5 +1,6 @@
 import asyncio
 import logging
+from datetime import date
 
 import httpx
 
@@ -19,11 +20,13 @@ logger = logging.getLogger(LOGGER_NAME)
 async def get_daily_weather(
     latitude: float, longitude: float, from_year: int, to_year: int
 ) -> DailyWeather:
+    start = date(from_year, 1, 1)
+    end = date(to_year, 12, 31)
     params = OPEN_METEO_PARAMS | {
         "latitude": latitude,
         "longitude": longitude,
-        "start_date": f"{from_year}-01-01",
-        "end_date": f"{to_year}-12-31",
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
     }
 
     try:
