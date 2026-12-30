@@ -31,8 +31,6 @@ const EN_TEXTS = {
     title: "Demo version",
     about:
       "Select a plot and ask how its weather suits farming. The number of AI answers per month is limited.",
-    privacy:
-      "Your message and the monthly weather numbers of the plot, taken for a point rounded to 0.1°, are sent to Anthropic, but the plot's coordinates are not. More:",
     left: (left: number, total: number) => `Requests per month: ${total}, left: ${left}`,
   },
   answerNote: (fromYear: number, toYear: number) =>
@@ -135,8 +133,6 @@ const UK_TEXTS: ChatTexts = {
     title: "Демоверсія",
     about:
       "Виберіть ділянку й запитайте, наскільки її погода підходить для землеробства. Кількість відповідей ШІ на місяць обмежена.",
-    privacy:
-      "Ваше повідомлення і місячні показники погоди ділянки, взяті для точки з округленням до 0,1°, надсилаються в Anthropic, а координати ділянки — ні. Докладніше:",
     left: (left, total) => `Запитів на місяць: ${total}, залишилося: ${left}`,
   },
   answerNote: (fromYear, toYear) =>

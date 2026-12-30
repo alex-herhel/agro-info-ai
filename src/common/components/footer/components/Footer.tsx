@@ -8,6 +8,8 @@ import {
   footerLinksStyle,
   footerNameStyle,
   footerSourcesStyle,
+  footerSourcesTitleStyle,
+  footerTopRowStyle,
 } from "../styles";
 import { FOOTER_TEXTS } from "../texts";
 
@@ -18,18 +20,21 @@ export function Footer() {
 
   return (
     <footer className={footerContainerStyle}>
-      <p>
-        <span className={footerNameStyle}>{FOOTER_NAME}</span> · {texts.demo}
-      </p>
-      <div className={footerLinksStyle}>
-        <FooterLink name={texts.about} url={ABOUT_PATH} />
-        <FooterLink name={texts.sourceCode} url={SOURCE_CODE_URL} />
-        {getContacts().map((contact) => (
-          <FooterLink key={contact.url} {...contact} />
-        ))}
+      <div className={footerTopRowStyle}>
+        <p>
+          <span className={footerNameStyle}>{FOOTER_NAME}</span>{" "}
+          {texts.demo}
+        </p>
+        <div className={footerLinksStyle}>
+          <FooterLink name={texts.about} url={ABOUT_PATH} />
+          <FooterLink name={texts.sourceCode} url={SOURCE_CODE_URL} />
+          {getContacts().map((contact) => (
+            <FooterLink key={contact.url} {...contact} />
+          ))}
+        </div>
       </div>
       <div className={footerSourcesStyle}>
-        <span>{texts.sources}</span>
+        <span className={footerSourcesTitleStyle}>{texts.sources}</span>
         {DATA_SOURCES.map(({ name, url, license }) => (
           <span key={url}>
             <FooterLink name={name} url={url} />

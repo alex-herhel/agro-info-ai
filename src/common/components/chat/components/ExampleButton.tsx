@@ -1,6 +1,6 @@
 import { useTexts } from "@/common/hooks/useTexts";
-import { buttonSecondaryStyle } from "@/common/styles";
 
+import { exampleButtonStyle } from "../styles";
 import { CHAT_TEXTS } from "../texts";
 
 type ExampleButtonProps = { isDisabled: boolean; showExample: () => void };
@@ -10,7 +10,7 @@ export function ExampleButton({ isDisabled, showExample }: ExampleButtonProps) {
 
   return (
     <button
-      className={buttonSecondaryStyle}
+      className={exampleButtonStyle}
       type="button"
       disabled={isDisabled}
       onClick={showExample}

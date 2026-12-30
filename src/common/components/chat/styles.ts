@@ -1,4 +1,9 @@
-import { focusBorderWithinStyle, focusRingStyle, textLinkStyle } from "@/common/styles";
+import {
+  buttonSecondaryStyle,
+  focusBorderWithinStyle,
+  focusRingStyle,
+  textLinkStyle,
+} from "@/common/styles";
 
 import type { Message, MessagePlace } from "./types";
 
@@ -36,8 +41,10 @@ export const chatExpandStyle = `flex size-8 shrink-0 cursor-pointer items-center
 
 export const noticeContainerStyle = `grid justify-items-start gap-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950 ${chatColumnStyle}`;
 export const noticeTitleStyle = "font-semibold";
-export const noticePrivacyStyle = "text-xs";
 export const noticeCounterStyle = "font-medium";
+
+/** In the middle of the notice or of the locked chat: both are grids. */
+export const exampleButtonStyle = `${buttonSecondaryStyle} my-1 justify-self-center shadow-sm`;
 
 export const messageListStyle = `flex flex-col gap-2 ${chatColumnStyle}`;
 export const messageItemStyle = "grid gap-2 rounded-lg px-3 py-2 text-sm wrap-anywhere whitespace-pre-wrap";
