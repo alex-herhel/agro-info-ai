@@ -9,18 +9,20 @@ Paths are relative to `app/`; `main.py` creates the server. Every folder has its
 
 | Folder | What is there |
 |---|---|
-| `fastapi_chat_api/` | The chat addresses (`api_router.py`), the request and response formats (`schemas.py`), the reply turned into events (`serializers.py`), the cookie and the address of the visitor (`visitor.py`) |
-| `harness/` | What surrounds the model: the way of every message (`chat_runner.py`, start here), the key and other settings (`settings.py`), the limits (`limits.py`), the counters in SQLite (`usage_store.py`, `queries.py`), tokens and dollars (`cost.py`), time limits and prices (`constants.py`) |
+| `fastapi_chat_api/` | The chat addresses (`api_router.py`), the request and response formats (`schemas.py`), the reply turned into events (`serializers.py`), the visitor of a request (`visitor.py`) |
+| `harness/` | What surrounds the model: the way of every message (`chat_runner.py`, start here), the key and other settings (`settings.py`), the limits and their storage (`limits.py`, `usage_store.py`, `queries.py`), tokens and dollars (`cost.py`), time limits and prices (`constants.py`) |
 | `langgraph_flow/` | The order of the steps (`graph.py`), what each step does (`steps.py`), what they pass to each other (`state.py`) |
 | `llm_connect/` | The only place that calls Claude (`client.py`), the settings of the two calls (`models.py`), the prompts (`prompts.py`), the messages for the model (`messages.py`), the answers it must return (`schemas.py`), removing typed coordinates (`coordinates.py`) |
 | `mcp_client/` | Asks the climate server for the weather of the plot |
 | `mcp_server/` | The climate server, a separate process: `main.py` creates it, `tools.py` holds its only tool, `climate.py` the saved results, `open_meteo.py` the request, `metrics.py` the monthly values of each year |
 | `common/` | What several folders use: error handlers, the climate models, the size and the center of a plot |
 
+`scripts/fake_chat/`, next to `app/`, starts the same server with a fake model, for development only: `main.py` sets a fake key and a temporary file for the counters, `model.py` answers instead of Anthropic with a fixed text. A question with the word "joke" is off topic for it. The weather is real. How to run it is in [the `check-chat` skill](../.claude/skills/check-chat/SKILL.md).
+
 ## Path of a message
 
 1. `api_router.py` gets the body, already checked by `schemas.py`, and the visitor from `visitor.py`.
-2. `chat_runner.py` checks the plot, the key and the limits. If one of them fails, the reply is only a warning and no model is called. Otherwise it reserves the request.
+2. `chat_runner.py` checks the plot, the key and the limits. If one of them fails, the reply is only a warning and no model is called.
 3. `graph.py` runs the steps. After a problem it stops:
 
 ```
@@ -33,7 +35,7 @@ classify -> fetch_weather -> write_answer
 | `fetch_weather` | Calls the climate server |
 | `write_answer` | The model gets the question and the table of all seven metrics, and returns `answer` and `charts`. New parts of the answer are sent on while it writes. Repeated charts are removed and at most four are kept |
 
-4. `chat_runner.py` saves the real cost, and `serializers.py` turns every part into an event.
+4. `chat_runner.py` records the cost, and `serializers.py` turns every part into an event.
 
 ## `POST /api/chat`
 
@@ -84,36 +86,35 @@ The blocks (the numbers are examples):
 
 The status is 200 with all of these warnings:
 
-| Code | Meaning | Counts as a request |
-|---|---|---|
-| `plot_required` | There is no plot | no |
-| `not_configured` | The key or the salt is not set | no |
-| `no_requests_left` | The visitor has used all requests | no |
-| `budget_reached` | The monthly cap is reached | no |
-| `off_topic` | The question did not pass `classify` | yes |
-| `weather_unavailable` | Open-Meteo or the climate server did not answer | yes |
-| `refused` | The model refused to answer | yes |
-| `ai_unavailable` | The model gave no usable answer, or the counters failed. The log has the type of the error, such as `AuthenticationError` for a wrong key | only if a model got the message |
-| `large_plot` | The plot is more than about 20 km across, the numbers are for its center | the answer counts |
+| Code | Meaning |
+|---|---|
+| `plot_required` | There is no plot |
+| `not_configured` | The key or the salt is not set |
+| `no_requests_left` | The visitor has used all requests |
+| `budget_reached` | The monthly spending limit is reached |
+| `off_topic` | The question did not pass `classify` |
+| `weather_unavailable` | Open-Meteo or the climate server did not answer |
+| `refused` | The model refused to answer |
+| `ai_unavailable` | The model gave no usable answer, or the server failed. The log has the type of the error, such as `AuthenticationError` for a wrong key |
+| `large_plot` | The plot is more than about 20 km across, the numbers are for its center |
 
 If the weather has arrived but `write_answer` failed, three default charts are shown.
 
 ## `GET /api/chat/limit`
 
-`{ "total": 2, "left": 1 }`: the requests of this visitor. It does not include the monthly cap.
+`{ "total": 2, "left": 1 }`: the requests of this visitor. It does not include the monthly spending limit.
 
 ## Limits
 
-- `usage.sqlite3` has one table with a row for each request: the month, two hashes and dollars. The number of requests of a visitor is the larger of two counts: rows with the same cookie and rows with the same address.
-- Checking and reserving happen in one transaction, so parallel requests cannot exceed the limit or the cap. The row first holds `RESERVED_USD`, and the real cost replaces it at the end. It stays if the cost is unknown: a timeout, a lost connection, a visitor who left.
-- The hashes are HMAC-SHA256 with `AGRO_INFO_IP_SALT`. An IPv6 address counts by its /64 network.
-- The address is `request.client`. Next.js puts it into `X-Forwarded-For`, but keeps a value that the visitor has sent. uvicorn uses the header only when the request comes from `--forwarded-allow-ips`, here this computer, and takes the last address that is not in that list.
+Each visitor has a limited number of requests, and all visitors together have a monthly spending limit. Without free requests the chat is locked.
+
+Before putting the app on the internet, place a reverse proxy in front of it that sets the visitor's address itself.
 
 ## Models and cost
 
 - Both calls use `claude-haiku-5-5` with low effort; `classify` runs without thinking. To change a model, edit `llm_connect/constants.py` and add its price to `MODEL_PRICES` in `harness/constants.py`.
 - The [prices](https://platform.claude.com/docs/en/about-claude/pricing) are $0.10 per million input tokens and $0.50 per million output tokens, for prompts up to 100,000 tokens. The thinking of the model counts as output.
-- The cost is an estimate from the tokens Anthropic reports. A call that timed out has no cost in the reply, although Anthropic may charge for it.
+- The cost is an estimate from the tokens Anthropic reports.
 - When the visitor leaves, the graph and the call to Anthropic are stopped.
 - `ANSWER_PROMPT` tells the model to judge only by the table, to name years and months, and to say that soil type, fertility and relief were not considered. Code does not check the text of the answer.
 
@@ -151,7 +152,7 @@ They are defined in `METRIC_RULES`.
 - Missing days are skipped and do not lower a total. If more than half of the days of a month are missing, the weather is unavailable.
 - The point is rounded to 0.1° before the request. The monthly numbers of the last 100 points are kept in memory until the server restarts; the daily weather and failures are not kept.
 - The model is `era5_seamless`: temperature, snow and soil moisture from ERA5-Land, precipitation from ERA5. In `era5_land` Open-Meteo has no precipitation.
-- It listens only on 127.0.0.1 and has no login, so do not open its port to a network.
+- It is for local use: do not open its port to a network.
 
 ## Errors and privacy
 

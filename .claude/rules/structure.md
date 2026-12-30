@@ -15,12 +15,12 @@ api/
       api_router.py     the route handlers
       schemas.py        request and response models
       serializers.py    turns the reply into events
-      visitor.py        the cookie and the address of the visitor
+      visitor.py        the visitor of a request
     harness/            our harness: what surrounds the model
       chat_runner.py    the way of every message, the entry point
       settings.py       the owner's key and the other environment variables
-      limits.py         requests per visitor and the monthly cap
-      usage_store.py    the SQLite file with the counters
+      limits.py         request and spending limits
+      usage_store.py    the storage of usage data
       queries.py        its SQL texts
       cost.py           tokens and dollars
       constants.py      time limits, prices, defaults
@@ -37,6 +37,8 @@ api/
     mcp_client/         calls the MCP server from the chat
     mcp_server/         the MCP server, a separate process: Open-Meteo and the monthly numbers
     common/             only what two or more folders use
+  scripts/              development only, the app never imports it
+    fake_chat/          the server with a fake model, for the check-chat skill
 src/
   app/                  the page, the layout, their styles and icon.svg (tab icon and logo)
   proxy.ts              Content-Security-Policy; its constants are in src/constants.ts
@@ -60,7 +62,7 @@ src/
 - Folders in `src/common/components/` do not import from each other. The page in `src/app/` connects them.
 - Code goes to the shared folders of `src/common/` only when at least two parts of the page use it. Icons always go to `src/common/icons/`.
 - Create a folder or a file when it is first needed; no empty placeholders.
-- Constants never share a file with code: they live in `constants.ts` next to the code that uses them (`constants.mjs` in `scripts/`). This includes URLs, limits and cookie names.
+- Constants never share a file with code: they live in `constants.ts` next to the code that uses them (`constants.mjs` in `scripts/`). This includes URLs, limits and names.
 - Interface texts live in `texts.ts`, in Ukrainian and English. A text is never written directly in a component. Exceptions are names that are the same in every language: they are constants.
 - Function names start with a verb. React components and hooks follow the React naming.
 - If nothing fits, stop and ask the owner; do not invent a new place.
@@ -69,10 +71,10 @@ src/
 
 - A folder in `api/app/` is named after its technology or its job. Files inside it are flat, without subfolders. A folder has `constants.py`, `schemas.py` and `errors.py` when it needs them.
 - `api_router.py` holds only the router object and its route handlers. Route paths are written directly in the `@router` decorators.
-- Only `fastapi_chat_api/` knows about HTTP requests, responses and cookies.
+- Only `fastapi_chat_api/` knows about HTTP.
 - `mcp_server/` is a separate process: the chat reaches it only through `mcp_client/`. They share only `common/`.
 - Only `llm_connect/client.py` calls Anthropic. The key is read in `harness/settings.py`, passed explicitly, and never enters the state of the graph, an event, a log or an error text. LangSmith tracing stays off.
-- No model is called before `harness/limits.py` has reserved the request.
+- No model is called before `harness/limits.py` has allowed the request.
 - SQL texts live in `harness/queries.py` and are executed only by `harness/usage_store.py`.
 - Constants live in a `constants.py` next to the code that uses them. Exceptions with only constants inside: `prompts.py`, `queries.py` and `models.py` in `llm_connect/`.
 - Function names start with a verb: `get_` if the function returns a value, `check_` if it only validates, `create_`, `update_` and so on if it performs an action. Functions registered as error handlers are named `handle_...`. The steps in `langgraph_flow/steps.py` are named as the steps of the graph.

@@ -2,7 +2,7 @@
 
 A map of Ukraine where you select a plot of land by hand or by coordinates and ask a question about it in the chat. AI judges how the last 5 years of weather there suit farming, for example a crop, and shows weather charts. There is no analysis of soil type or relief yet.
 
-This is a demo: each visitor has two requests, paid by the owner of the app.
+This is a demo: each visitor has a limited number of requests, paid by the owner of the app.
 
 Stack: Next.js, TypeScript, Tailwind CSS, MapLibre GL, Recharts. Server: Python, FastAPI, MCP, LangGraph, Claude.
 
@@ -32,13 +32,11 @@ AGRO_INFO_IP_SALT=
 | Variable | What it is |
 |---|---|
 | `AGRO_INFO_ANTHROPIC_KEY` | An API key from the [Anthropic Console](https://platform.claude.com/) |
-| `AGRO_INFO_IP_SALT` | A long random text, for example from `openssl rand -hex 32`. It protects the hashes of IP addresses. A new one makes the server forget who has used their requests |
-| `AGRO_INFO_REQUEST_LIMIT` | Optional: requests per visitor, 2 by default |
-| `AGRO_INFO_MONTHLY_CAP_USD` | Optional: dollars a month for all visitors together, 1 by default |
+| `AGRO_INFO_IP_SALT` | A long random text, for example from `openssl rand -hex 32`. It is used to hash visitor data |
+| `AGRO_INFO_REQUEST_LIMIT` | Optional: requests per visitor |
+| `AGRO_INFO_MONTHLY_CAP_USD` | Optional: monthly spending limit in dollars for all visitors together |
 
 `npm run dev:api` reads the file when it starts, so stop it and start it again after a change. Without the key or the salt the app works, but the chat says that the demo is not configured.
-
-The requests are counted in `api/usage.sqlite3`. To start from zero, stop the server and delete this file. That also resets the money spent this month.
 
 Open http://127.0.0.1:3001. An internet connection is needed for the map tiles and the weather. Without the climate server the chat works, but says that weather data is unavailable.
 
@@ -61,6 +59,7 @@ The server looks for the climate server at `http://127.0.0.1:8002/mcp`. To use a
 ## Code layout
 
 - `api/` - the server and the climate server, described in [its README](api/README.md)
+- `api/scripts/fake_chat/` - the server with a fake model, for checks without a key
 - `scripts/api-types/` - generates the API types of the web app
 - `src/app/` - the page and the layout
 - `src/common/components/map/` - the map, the toolbar and the status panel
@@ -73,6 +72,25 @@ The server looks for the climate server at `http://127.0.0.1:8002/mcp`. To use a
 - `public/mascot/kolos.webp` - the picture of Kolos, generated for this project by its owner
 - `src/app/icon.svg` - the logo, used both as the tab icon and in the header
 - `src/proxy.ts` - Content-Security-Policy; the other security headers are in `next.config.ts`
+
+## Working with Claude Code
+
+`CLAUDE.md` and `.claude/` set up [Claude Code](https://code.claude.com/docs/en/overview) for this project. They work in a session started in this folder. The hooks need `jq`.
+
+| What | What it does |
+|---|---|
+| Hooks (`.claude/hooks/`) | Block `pkill` and `killall`, access to `.env` files and `api/usage.sqlite3`, and a push to `main`. After an edit they run ruff on a Python file and the typecheck for a TypeScript file |
+| Agent `planner` | Develops an idea into a plan with options, steps and questions. It changes nothing |
+| Agent `researcher` | Reads the code and the official docs and proposes technical solutions. It changes nothing |
+| Agent `builder` | Writes the code of an approved plan or a small fix |
+| Agent `reviewer` | Reads the changes, runs the free checks and the chat with a fake model, and reports problems. It edits no files |
+| Skill `/publish-pr` | Looks for secrets in the changes, checks them in a clean clone and opens the pull request |
+| Skill `/check-chat` | Runs the chat with a fake model: no key and no cost |
+| Rules (`.claude/rules/`) | The code layout, the names of branches and pull requests |
+
+A new feature goes through the four agents in this order, and the owner approves the plan before `builder` starts. A small fix needs only the last two.
+
+The hooks catch accidents. They are not a security boundary: a script can still open a file by itself.
 
 ## Map view
 
@@ -139,22 +157,15 @@ The status panel says which level was used. Roads and water missing from OpenStr
 
 ## Limits
 
-- Each visitor has two requests, not per month but in all. Every message that reached a model counts, even one that is off topic or whose weather then failed. A message without a plot and one that Anthropic rejected at once, for example because of a wrong key, do not count.
-- The server counts them by a cookie and by the IP address; the lower number that is left wins. So clearing the cookies or restarting the server does not help. When none are left, the message field is locked.
-- All visitors together can spend $1 a month (UTC). Before each request the server reserves one cent, more than a request can cost, and then replaces it with the real cost. If the visitor leaves in the middle or a call times out, the whole cent stays counted.
-- If the counters cannot be read or written, nobody gets an answer.
+Each visitor has a limited number of requests, and all visitors together have a monthly spending limit. Without free requests the chat is locked.
 
-What the limits do not stop:
-
-- Someone with several networks, such as home and mobile, gets two requests in each. The monthly cap still holds.
-- People behind one address, such as an office, share its two requests.
-- Next.js passes on the `X-Forwarded-For` header that the browser sent, so a visitor could make up an address. On your own computer this does not matter. On the internet put a proxy in front of Next.js that writes the real address into this header, such as nginx with `proxy_set_header X-Forwarded-For $remote_addr;`. If the proxy, Next.js and the server are not on one computer, set the addresses of the proxies in `--forwarded-allow-ips` too.
+Before putting the app on the internet, place a reverse proxy in front of it that sets the visitor's address itself.
 
 ## Privacy
 
 - The message goes to Anthropic without the coordinates typed in it, together with the monthly weather numbers of the center of the plot, rounded to 0.1°. The plot itself is not sent there. Anthropic processes this data under [its own terms](https://www.anthropic.com/legal/commercial-terms).
 - The app does not store messages and plots.
-- The `visitor` cookie holds a random number and lives for a year. The page cannot read it. The server stores only hashes of this number and of the IP address, with the month and the cost of each request. The log in the terminal shows the IP address of each request.
+- A `visitor` cookie, which lives for a year, is used to count requests. The server stores only hashes of the data that identifies a visitor. The log in the terminal shows the IP address of each request.
 - The key of the owner is only on the server. It goes to Anthropic and nowhere else, and never to the browser.
 - The Content-Security-Policy allows only this app's own scripts and connections only to this app and the two map hosts. There is no analytics and there are no third-party scripts on the page. The development server has a weaker policy (`unsafe-eval` and inline styles), which Next.js needs in development.
 
@@ -168,7 +179,7 @@ What the limits do not stop:
 | Satellite | [Sentinel-2 cloudless 2020](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): **non-commercial use only** |
 | Weather | [Open-Meteo](https://open-meteo.com/), [ERA5-Land](https://doi.org/10.24381/cds.e2161bac) (temperature, snow and soil moisture) and [ERA5](https://doi.org/10.24381/cds.adbb2d47) (precipitation). Contains modified Copernicus Climate Change Service information; the monthly and annual numbers are calculated by this app | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the free API is for **non-commercial use only** |
 
-Only the point of the weather, rounded to 0.1°, is sent to Open-Meteo, and it is sent by the server, not by the browser. The free limit is 600 calls a minute, 5,000 an hour and 10,000 a day. Five years of six variables for one new point count as about 78 calls (an estimate from the published rules), so about 7 new points a minute, 64 an hour and 128 a day. The last 100 points are not requested again until the climate server restarts.
+Only the point of the weather, rounded to 0.1°, is sent to Open-Meteo, and it is sent by the server, not by the browser. The free API has a usage limit. Recently requested points are not requested again until the climate server restarts.
 
 `src/common/components/map/data/boundaries.json` (1.8 MB, about 560 KB compressed) is a TopoJSON file with the oblasts, the country outline (`ukraine`) and the borders between oblasts (`borders`), all cut along the coast. They share the same lines, so their edges always match. The original lines were simplified by at most 2 m.
 
