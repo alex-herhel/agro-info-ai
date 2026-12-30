@@ -10,23 +10,33 @@ constants.ts            security headers and the server address used by next.con
 api/
   pyproject.toml
   app/
-    main.py             creates the server and includes the module routers
-    common/             error responses, handlers, models, constants, utils
-    modules/<name>/     one area of the server: chat
-      routers/          api_router.py, constants.py
-      services/         logic that knows nothing about HTTP
-      schemas/          request and response models, constants.py
-      responses/        serializers.py
-    mcp_server/         the climate server (MCP), a separate process
-      main.py           creates the MCP server
-      tools.py          the tools that MCP clients see
-      climate.py        the climate of a point and its cache
-      open_meteo.py     requests to Open-Meteo
-      metrics.py        monthly values from daily weather
-      schemas.py        models of the Open-Meteo answer
-      errors.py
-      constants.py
-  tests/modules/<name>/
+    main.py             creates the server and includes the chat addresses
+    fastapi_chat_api/   the chat addresses, the request and response formats
+      api_router.py     the route handlers
+      schemas.py        request and response models
+      serializers.py    turns the reply into events
+      visitor.py        the cookie and the address of the visitor
+    harness/            our harness: what surrounds the model
+      chat_runner.py    the way of every message, the entry point
+      settings.py       the owner's key and the other environment variables
+      limits.py         requests per visitor and the monthly cap
+      usage_store.py    the SQLite file with the counters
+      queries.py        its SQL texts
+      cost.py           tokens and dollars
+      constants.py      time limits, prices, defaults
+    langgraph_flow/     the graph
+      graph.py          the order of the steps
+      steps.py          what each step does
+      state.py          what the steps pass to each other
+    llm_connect/        the connection to Claude
+      client.py         the only place that calls Anthropic
+      models.py         the settings of each call
+      prompts.py        the prompts
+      messages.py       the messages for the model
+      coordinates.py    removes coordinates from the message
+    mcp_client/         calls the MCP server from the chat
+    mcp_server/         the MCP server, a separate process: Open-Meteo and the monthly numbers
+    common/             only what two or more folders use
 src/
   app/                  the page, the layout, their styles and icon.svg (tab icon and logo)
   proxy.ts              Content-Security-Policy; its constants are in src/constants.ts
@@ -57,14 +67,17 @@ src/
 
 ## Server
 
-- `routers/api_router.py` holds only the router object and its route handlers. Route paths are written directly in the `@router` decorators.
-- `services/` knows nothing about HTTP.
-- The chat reaches `mcp_server/` only through its `services/`. Models used by both servers live in `common/models.py`.
-- Constants live in a `constants.py` next to the code that uses them.
-- Function names start with a verb: `get_` if the function returns a value, `create_`, `update_` and so on if it performs an action. Functions registered as error handlers are named `handle_...`.
+- A folder in `api/app/` is named after its technology or its job. Files inside it are flat, without subfolders. A folder has `constants.py`, `schemas.py` and `errors.py` when it needs them.
+- `api_router.py` holds only the router object and its route handlers. Route paths are written directly in the `@router` decorators.
+- Only `fastapi_chat_api/` knows about HTTP requests, responses and cookies.
+- `mcp_server/` is a separate process: the chat reaches it only through `mcp_client/`. They share only `common/`.
+- Only `llm_connect/client.py` calls Anthropic. The key is read in `harness/settings.py`, passed explicitly, and never enters the state of the graph, an event, a log or an error text. LangSmith tracing stays off.
+- No model is called before `harness/limits.py` has reserved the request.
+- SQL texts live in `harness/queries.py` and are executed only by `harness/usage_store.py`.
+- Constants live in a `constants.py` next to the code that uses them. Exceptions with only constants inside: `prompts.py`, `queries.py` and `models.py` in `llm_connect/`.
+- Function names start with a verb: `get_` if the function returns a value, `check_` if it only validates, `create_`, `update_` and so on if it performs an action. Functions registered as error handlers are named `handle_...`. The steps in `langgraph_flow/steps.py` are named as the steps of the graph.
 - Errors are `application/problem+json` and never repeat the input. Request bodies and coordinates are never logged.
 - Never edit `src/common/types/api.d.ts` by hand: run `npm run generate:types` after a change of the API.
-- Server tests live in `api/tests/modules/<name>/`.
 - `api/README.md` is kept up to date.
 
 ## Styles
