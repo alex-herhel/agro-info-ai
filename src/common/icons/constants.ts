@@ -1,14 +1,12 @@
 export const ICON_VIEW_BOX = "0 0 16 16";
 export const ICON_PATHS = {
-  plus: "M8 3v10M3 8h10",
   close: "m4 4 8 8M12 4l-8 8",
-  file: "M9 2H4v12h8V5zM9 2v3h3",
   plot: "m2.5 6 6-3.5 5 4-2.5 7H4z",
   eraser: "m6 13-3.5-3.5 6.5-6.5 4 4-6 6zM5.5 6.5l4 4M6 13h7.5",
   satellite: "m8 5 3 3-3 3-3-3zM6.5 6.5 5 5M6.5 3.5l-3 3-2-2 3-3zM9.5 9.5 11 11M12.5 9.5l-3 3 2 2 3-3zM2 10.5A3.5 3.5 0 0 1 5.5 14",
   send: "M14 2 7 9M14 2 9.5 14 7 9 2 6.5z",
-  key: "M13.5 5.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8.4 7.6l-5.9 5.9M4 12l1.5 1.5M6 10l1.5 1.5",
-  trash: "M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.5 9h6l.5-9",
+  expand: "M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9",
+  collapse: "M13 7H9V3M9 7l4.5-4.5M3 9h4v4M7 9l-4.5 4.5",
 };
 
 export const CHEVRON_PATH = "m4 6 4 4 4-4";

@@ -1,63 +1,32 @@
-import type { ChatRequest, Language } from "@/common/types";
+import type { Language } from "@/common/types";
 
-import { COORDINATE_DIGITS } from "../constants";
 import { CHAT_TEXTS } from "../texts";
-import type { GetOblastName, Reply, ServerSelection } from "../types";
+import type { Answer, Blocks, Reply, TextBlock } from "../types";
 
 import { getChartGroup } from "./getChartGroup";
-import { sendChatRequest } from "./sendChatRequest";
+import { getCostSummary } from "./getCostSummary";
 
-function getSelectionText(
-  selection: ServerSelection,
-  language: Language,
-  getOblastName: GetOblastName,
-) {
-  const { replies } = CHAT_TEXTS[language];
+/** The note says which weather was assessed. A reply without charts assesses none. */
+function getAnswer(block: TextBlock, hasCharts: boolean, language: Language): Answer {
+  const { answerNote } = CHAT_TEXTS[language];
+  const note = hasCharts ? answerNote(block.from_year, block.to_year) : undefined;
 
-  if (selection === null) {
-    return replies.nothingSelected;
-  }
-
-  if (selection.kind === "oblast") {
-    return replies.oblast(getOblastName(selection.code, language));
-  }
-
-  const { point_count: pointCount, center } = selection;
-  const latitude = center.latitude.toFixed(COORDINATE_DIGITS);
-  const longitude = center.longitude.toFixed(COORDINATE_DIGITS);
-
-  return replies.plot(pointCount, `${latitude}, ${longitude}`);
+  return { text: block.text, note };
 }
 
-export async function getServerReply(
-  request: ChatRequest,
-  language: Language,
-  getOblastName: GetOblastName,
-): Promise<Reply> {
-  const { replies, warnings } = CHAT_TEXTS[language];
+export function getServerReply(blocks: Blocks, language: Language): Reply {
+  const { warnings } = CHAT_TEXTS[language];
+  const answerBlock = blocks.find((block) => block.type === "text");
+  const costBlock = blocks.find((block) => block.type === "cost");
+  const chartBlocks = blocks.filter((block) => block.type === "chart");
+  const warningTexts = blocks
+    .filter((block) => block.type === "warning")
+    .map((block) => warnings[block.code]);
 
-  try {
-    const { blocks } = await sendChatRequest(request);
-    const selectionBlock = blocks.find((block) => block.type === "selection");
-
-    if (!selectionBlock) {
-      return { text: replies.unavailable, isCounted: false };
-    }
-
-    const chartBlocks = blocks.filter((block) => block.type === "chart");
-    const warningCodes = blocks
-      .filter((block) => block.type === "warning")
-      .map((block) => block.code);
-
-    const selectionText = getSelectionText(selectionBlock.selection, language, getOblastName);
-    const warningTexts = warningCodes.map((code) => warnings[code]);
-
-    return {
-      text: [selectionText, ...warningTexts].join("\n\n"),
-      chartGroup: getChartGroup(chartBlocks, language),
-      isCounted: !warningCodes.includes("weather_unavailable"),
-    };
-  } catch {
-    return { text: replies.unavailable, isCounted: false };
-  }
+  return {
+    text: warningTexts.join("\n\n"),
+    answer: answerBlock && getAnswer(answerBlock, chartBlocks.length > 0, language),
+    chartGroup: getChartGroup(chartBlocks, language),
+    costSummary: costBlock && getCostSummary(costBlock, language),
+  };
 }

@@ -5,14 +5,13 @@
   "scripts": {
     "copy-worker": "node scripts/copy-map-worker.mjs",
     "predev": "npm run copy-worker",
-    "dev:api": "uv run --directory api uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8001 --reload",
+    "dev:api": "uv run --directory api $(test -f api/.env && echo --env-file .env) uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8001 --forwarded-allow-ips 127.0.0.1 --reload",
     "dev:mcp": "uv run --directory api uvicorn --factory app.mcp_server.main:create_app --host 127.0.0.1 --port 8002 --reload",
     "dev": "next dev -H 127.0.0.1 -p 3001",
     "prebuild": "npm run copy-worker",
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3001",
     "typecheck": "tsc --noEmit",
-    "test:api": "uv run --directory api pytest",
     "generate:types": "npm --prefix scripts/api-types run generate"
   },
   "dependencies": {

@@ -1,51 +1,82 @@
+import { useRef } from "react";
+
+import { useEscapeKey } from "@/common/hooks/useEscapeKey";
 import { useTexts } from "@/common/hooks/useTexts";
-import type { CoordinatesResult, Point, Selection } from "@/common/types";
+import type { CoordinatesResult, Plot, Point } from "@/common/types";
 
-import { useApiKey } from "../hooks/useApiKey";
 import { useChat } from "../hooks/useChat";
-import { chatLockedStyle, chatPanelStyle, chatTitleStyle } from "../styles";
+import {
+  chatDockedStyle,
+  chatExpandedStyle,
+  chatHeaderStyle,
+  chatLockedStyle,
+  chatPanelStyle,
+  chatScrollAreaStyle,
+  chatSlotStyle,
+  chatTitleStyle,
+} from "../styles";
 import { CHAT_TEXTS } from "../texts";
-import type { GetOblastName } from "../types";
 
-import { ApiKeyField } from "./ApiKeyField";
 import { DemoNotice } from "./DemoNotice";
+import { ExpandButton } from "./ExpandButton";
 import { MessageForm } from "./MessageForm";
 import { MessageList } from "./MessageList";
 
 type ChatPanelProps = {
   isMapReady: boolean;
-  selection: Selection;
+  plot: Plot;
   showCoordinates: (points: Point[]) => CoordinatesResult;
-  getOblastName: GetOblastName;
+  isExpanded: boolean;
+  toggleExpanded: () => void;
 };
 
 export function ChatPanel({
   isMapReady,
-  selection,
+  plot,
   showCoordinates,
-  getOblastName,
+  isExpanded,
+  toggleExpanded,
 }: ChatPanelProps) {
   const texts = useTexts(CHAT_TEXTS);
-  const { isKeySet, keyError, saveKey, forgetKey } = useApiKey();
-  const { messages, requestCount, isLocked, isWaiting, sendMessage } = useChat({
-    isKeySet,
-    selection,
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { messages, requestLimit, isLocked, waitingStage, draft, sendMessage } = useChat({
+    plot,
     showCoordinates,
-    getOblastName,
+  });
+
+  useEscapeKey(() => {
+    if (isExpanded) {
+      toggleExpanded();
+    }
   });
 
   return (
-    <aside className={chatPanelStyle} aria-label={texts.title}>
-      <h2 className={chatTitleStyle}>{texts.title}</h2>
-      <DemoNotice requestCount={requestCount} isKeySet={isKeySet} />
-      <ApiKeyField isKeySet={isKeySet} keyError={keyError} saveKey={saveKey} forgetKey={forgetKey} />
-      <MessageList messages={messages} isWaiting={isWaiting} />
-      {isLocked && <p className={chatLockedStyle}>{texts.locked}</p>}
-      <MessageForm
-        isDisabled={!isMapReady || isLocked}
-        isWaiting={isWaiting}
-        sendMessage={sendMessage}
-      />
+    // The aside keeps its place in the page, so the map does not change its size under a full page chat.
+    <aside className={chatSlotStyle} aria-label={texts.title}>
+      <div
+        className={`${chatPanelStyle} ${isExpanded ? chatExpandedStyle : chatDockedStyle}`}
+        data-expanded={isExpanded || undefined}
+      >
+        <div className={chatHeaderStyle}>
+          <h2 className={chatTitleStyle}>{texts.title}</h2>
+          <ExpandButton isExpanded={isExpanded} toggleExpanded={toggleExpanded} />
+        </div>
+        <div ref={scrollAreaRef} className={chatScrollAreaStyle}>
+          <DemoNotice requestLimit={requestLimit} />
+          <MessageList
+            messages={messages}
+            waitingStage={waitingStage}
+            draft={draft}
+            scrollAreaRef={scrollAreaRef}
+          />
+        </div>
+        {isLocked && <p className={chatLockedStyle}>{texts.locked}</p>}
+        <MessageForm
+          isDisabled={!isMapReady || isLocked}
+          isWaiting={waitingStage !== null}
+          sendMessage={sendMessage}
+        />
+      </div>
     </aside>
   );
 }

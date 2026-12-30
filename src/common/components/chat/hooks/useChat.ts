@@ -1,92 +1,83 @@
 import { useState } from "react";
 
 import { useLanguage } from "@/common/hooks/useLanguage";
-import type { CoordinatesResult, Point, Selection } from "@/common/types";
+import type { ChatRequest, CoordinatesResult, Plot, Point } from "@/common/types";
 
-import { API_KEY_PREFIX, REQUEST_LIMIT } from "../constants";
 import { CHAT_TEXTS } from "../texts";
-import type { Attachment, GetOblastName, Message, Reply } from "../types";
+import type { Draft, Message, Reply, WaitingStage } from "../types";
 import { getCoordinates } from "../utils/getCoordinates";
-import { getReply } from "../utils/getReply";
+import { getCoordinatesText } from "../utils/getCoordinatesText";
 import { getServerReply } from "../utils/getServerReply";
+import { sendChatRequest } from "../utils/sendChatRequest";
+
+import { useRequestLimit } from "./useRequestLimit";
 
 type ChatOptions = {
-  isKeySet: boolean;
-  selection: Selection;
+  plot: Plot;
   showCoordinates: (points: Point[]) => CoordinatesResult;
-  getOblastName: GetOblastName;
 };
 
-export function useChat({ isKeySet, selection, showCoordinates, getOblastName }: ChatOptions) {
+export function useChat({ plot, showCoordinates }: ChatOptions) {
   const { language } = useLanguage();
+  const { requestLimit, updateRequestLimit } = useRequestLimit();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [requestCount, setRequestCount] = useState(0);
-  const [isWaiting, setIsWaiting] = useState(false);
+  const [waitingStage, setWaitingStage] = useState<WaitingStage | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
 
-  const { replies } = CHAT_TEXTS[language];
-  const isLocked = !isKeySet && requestCount >= REQUEST_LIMIT;
+  const isLocked = requestLimit?.left === 0;
 
   function addMessage(message: Omit<Message, "id">) {
     setMessages((current) => [...current, { ...message, id: current.length }]);
   }
 
-  async function requestReply(message: string, messageSelection: Selection) {
-    setIsWaiting(true);
-    const reply = await getServerReply(
-      { message, selection: messageSelection },
-      language,
-      getOblastName,
-    );
-    setIsWaiting(false);
+  async function requestReply(request: ChatRequest, coordinatesText: string): Promise<Reply> {
+    try {
+      const blocks = await sendChatRequest(request, {
+        showStage: setWaitingStage,
+        showAnswer: (answer) => setDraft({ text: coordinatesText, answer }),
+      });
 
-    return reply;
+      return getServerReply(blocks, language);
+    } catch {
+      return { text: CHAT_TEXTS[language].replies.unavailable };
+    }
   }
 
-  async function createReply(text: string, attachment: Attachment | null): Promise<Reply> {
-    const points = getCoordinates(text);
-    const coordinatesResult = points.length > 0 ? showCoordinates(points) : null;
-    const coordinatesReply = coordinatesResult && getReply(coordinatesResult, language);
+  async function createReply(message: string): Promise<Reply> {
+    const points = getCoordinates(message);
 
-    const isTypedPlot = coordinatesResult?.status === "area";
-    const isForServer = text !== "" && (isTypedPlot || !coordinatesResult);
-    const messageSelection: Selection = isTypedPlot ? { kind: "plot", points } : selection;
-    const serverReply = isForServer ? await requestReply(text, messageSelection) : null;
+    if (points.length === 0) {
+      return requestReply({ message, plot, language }, "");
+    }
 
-    const replyTexts = [
-      coordinatesReply?.text,
-      serverReply?.text,
-      serverReply?.isCounted && !coordinatesReply && replies.noAnalysis,
-      attachment && replies.document,
-    ];
-    const isLocalReplyCounted = attachment !== null || Boolean(coordinatesReply?.isCounted);
+    const coordinatesResult = showCoordinates(points);
+    const coordinatesText = getCoordinatesText(coordinatesResult, language);
 
-    return {
-      text: replyTexts.filter(Boolean).join("\n\n"),
-      chartGroup: serverReply?.chartGroup,
-      isCounted: serverReply?.isCounted ?? isLocalReplyCounted,
-    };
+    // The points are not a plot, so there is nothing to ask the server about.
+    if (coordinatesResult.status !== "area") {
+      return { text: coordinatesText };
+    }
+
+    const reply = await requestReply({ message, plot: points, language }, coordinatesText);
+
+    return { ...reply, text: [coordinatesText, reply.text].filter(Boolean).join("\n\n") };
   }
 
-  async function sendMessage(text: string, attachment: Attachment | null) {
-    if (isLocked || isWaiting) {
+  async function sendMessage(text: string) {
+    if (isLocked || waitingStage) {
       return;
     }
 
-    if ([text, attachment?.name].some((value) => value?.includes(API_KEY_PREFIX))) {
-      addMessage({ author: "assistant", text: replies.hiddenKey });
-      return;
-    }
+    addMessage({ author: "user", text });
+    setWaitingStage("classify");
 
-    addMessage({ author: "user", text, attachment });
+    const reply = await createReply(text);
 
-    const reply = await createReply(text, attachment);
-
-    addMessage({ author: "assistant", text: reply.text, chartGroup: reply.chartGroup });
-
-    if (reply.isCounted && !isKeySet) {
-      setRequestCount((count) => count + 1);
-    }
+    setWaitingStage(null);
+    setDraft(null);
+    addMessage({ author: "assistant", ...reply });
+    updateRequestLimit();
   }
 
-  return { messages, requestCount, isLocked, isWaiting, sendMessage };
+  return { messages, requestLimit, isLocked, waitingStage, draft, sendMessage };
 }
