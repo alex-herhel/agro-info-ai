@@ -34,6 +34,7 @@ function getSpotlight(target: Element, layer: HTMLElement): Rect {
   const layerRect = layer.getBoundingClientRect();
   let rect = getOverlap(getPaddedRect(target), layerRect);
 
+  // Goes up through the parents and stops at the first one that holds the layer too, or at the top of the page.
   for (let parent = target.parentElement; parent?.contains(layer) === false; parent = parent.parentElement) {
     if (getComputedStyle(parent).overflowY !== "visible") {
       rect = getOverlap(rect, parent.getBoundingClientRect());

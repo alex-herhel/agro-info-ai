@@ -53,7 +53,7 @@ const EN_TEXTS = {
   moreRivers: (count: number) => `and ${count} more`,
 };
 
-export type MapTexts = typeof EN_TEXTS;
+type MapTexts = typeof EN_TEXTS;
 
 const UK_TEXTS: MapTexts = {
   toolbar: {

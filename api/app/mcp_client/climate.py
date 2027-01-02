@@ -6,9 +6,13 @@ from mcp import Client
 
 from ..common.constants import LOGGER_NAME
 from ..common.models import Climate
-from ..common.plot import get_plot_center
-from ..harness.constants import WEATHER_TIMEOUT
-from .constants import CLIMATE_FAILURE_LOG, CLIMATE_TOOL, DEFAULT_MCP_URL, MCP_URL_VARIABLE
+from .constants import (
+    CLIMATE_FAILURE_LOG,
+    CLIMATE_TOOL,
+    DEFAULT_MCP_URL,
+    MCP_URL_VARIABLE,
+    WEATHER_TIMEOUT,
+)
 
 logger = logging.getLogger(LOGGER_NAME)
 
@@ -17,7 +21,18 @@ def get_mcp_url() -> str:
     return os.environ.get(MCP_URL_VARIABLE) or DEFAULT_MCP_URL
 
 
-async def get_climate(plot: list[tuple[float, float]]) -> Climate | None:
+def get_middle(values: list[float]) -> float:
+    return (min(values) + max(values)) / 2
+
+
+def get_plot_center(plot: list[tuple[float, float]]) -> tuple[float, float]:
+    longitudes = [longitude for longitude, _ in plot]
+    latitudes = [latitude for _, latitude in plot]
+
+    return get_middle(longitudes), get_middle(latitudes)
+
+
+async def get_plot_climate(plot: list[tuple[float, float]]) -> Climate | None:
     longitude, latitude = get_plot_center(plot)
     arguments = {"latitude": latitude, "longitude": longitude}
 

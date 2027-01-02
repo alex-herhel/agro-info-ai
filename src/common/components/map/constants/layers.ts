@@ -1,37 +1,7 @@
 import type { Position } from "geojson";
 import type { StyleSpecification } from "maplibre-gl";
 
-import { BASEMAP_HOST, SATELLITE_HOST } from "@/common/constants";
-import type { Language } from "@/common/types";
-
-import type { ControlName, CrossingKind, Shape } from "./types";
-
-export const MAP_STYLE_URL = `${BASEMAP_HOST}/styles/liberty`;
-export const MAP_WORKER_URL = "/maplibre/maplibre-gl-worker.mjs";
-
-export const UKRAINE_BOUNDS: [number, number, number, number] = [22.137, 44.384, 40.228, 52.38];
-/** The bottom is larger, so the map sources do not cover Crimea. */
-export const UKRAINE_PADDING = { top: 24, right: 24, bottom: 56, left: 24 };
-export const TILE_SIZE = 512;
-export const MAX_ZOOM = 18;
-
-/** On a narrower map the open attribution would cover Crimea. The footer lists the same sources. */
-export const OPEN_ATTRIBUTION_MIN_WIDTH = 640;
-export const ATTRIBUTION_OPEN_CLASS = "maplibregl-compact-show";
-
-const FLIGHT_DURATION = 1500;
-export const AREA_FIT_OPTIONS = { padding: 80, maxZoom: 15, duration: FLIGHT_DURATION };
-export const COUNTRY_FIT_OPTIONS = { padding: UKRAINE_PADDING, duration: FLIGHT_DURATION };
-export const OBLAST_FIT_OPTIONS = { padding: 40, duration: FLIGHT_DURATION };
-
-export const POINT_HIT_RADIUS = 12;
-export const MIN_AREA_POINTS = 3;
-export const MAX_AREA_POINTS = 1000;
-export const MIN_AREA_HECTARES = 0.01;
-export const EARTH_RADIUS_METERS = 6371008.8;
-export const SQUARE_METERS_IN_HECTARE = 10_000;
-
-export const EMPTY_SHAPE: Shape = { kind: "empty", points: [] };
+import { SATELLITE_HOST } from "@/common/constants";
 
 export const BASEMAP_SOURCE = "openmaptiles";
 export const SOURCE_IDS = {
@@ -49,21 +19,6 @@ export const LAYER_IDS = { satellite: "satellite", sea: "sea" };
 /** These layers can show Crimea as disputed or as a separate state. */
 export const HIDDEN_BASEMAP_LAYERS = ["boundary_disputed", "boundary_3", "label_state"];
 export const COUNTRY_BORDER_LAYER = "boundary_2";
-
-/**
- * In the order of preference. "name" is the local name, "name:latin" is its Latin spelling.
- * English labels skip "name", because it can be in Cyrillic.
- */
-export const NAME_FIELDS: Record<Language, string[]> = {
-  en: ["name:en", "name:latin"],
-  uk: ["name:uk", "name", "name:latin"],
-};
-
-export const CONTROL_SELECTORS: Record<ControlName, string> = {
-  zoomIn: ".maplibregl-ctrl-zoom-in",
-  zoomOut: ".maplibregl-ctrl-zoom-out",
-  attribution: ".maplibregl-ctrl-attrib-button",
-};
 
 export const EMPTY_COLLECTION = { type: "FeatureCollection" as const, features: [] };
 
@@ -200,20 +155,3 @@ export const WORLD_RING: Position[] = [
   [-180, 85],
   [-180, -85],
 ];
-
-export const FULL_DETAIL_ZOOM = 14;
-export const PARTIAL_DETAIL_ZOOM = 12;
-export const MAX_RIVER_NAMES = 3;
-
-export const ROAD_KINDS: Record<string, CrossingKind> = {
-  motorway: "mainRoad",
-  trunk: "mainRoad",
-  primary: "mainRoad",
-  secondary: "mainRoad",
-  tertiary: "mainRoad",
-  minor: "localRoad",
-  service: "serviceRoad",
-  track: "serviceRoad",
-};
-
-export const OPEN_KEYS = ["ArrowDown", "ArrowUp", "Enter", " "];

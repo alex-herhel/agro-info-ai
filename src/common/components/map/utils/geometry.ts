@@ -78,6 +78,7 @@ export function isLineCrossing(first: Position[], second: Position[]) {
   );
 }
 
+/** Ray casting: a line drawn from the point to the right crosses the border an odd number of times if the point is inside. */
 export function isPointInPolygon([x, y]: Position, geometry: Polygon | MultiPolygon) {
   const crossedSegments = getLines(geometry)
     .flatMap(getSegments)
@@ -103,6 +104,7 @@ export function isSelfCrossing(points: Point[], isClosed: boolean) {
   );
 }
 
+/** The area on a sphere: the sum of the strips between each side of the plot and a parallel of latitude. */
 export function getHectares(points: Point[]) {
   const sum = getSegments(getClosedLine(points)).reduce(
     (total, [start, end]) =>

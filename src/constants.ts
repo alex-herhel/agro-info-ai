@@ -13,3 +13,9 @@ export const CSP_DIRECTIVES = [
   "base-uri 'none'",
   "frame-ancestors 'none'",
 ];
+
+export const CSP_SCRIPTS = "script-src 'self'";
+export const CSP_STYLES = "style-src 'self'";
+/** Next.js needs these two in development only. */
+export const CSP_DEVELOPMENT_SCRIPTS = "'unsafe-eval'";
+export const CSP_DEVELOPMENT_STYLES = "'unsafe-inline'";

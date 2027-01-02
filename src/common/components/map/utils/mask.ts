@@ -1,8 +1,8 @@
 import type { Feature, FeatureCollection, MultiPolygon } from "geojson";
 
-import { WORLD_RING } from "../constants";
+import { UKRAINE, WORLD_RING } from "../constants";
 
-import { getOtherOblasts, UKRAINE } from "./boundaries";
+import { getOtherOblasts } from "./boundaries";
 
 /** Covers the world except Ukraine. */
 export function getCountryMask(): Feature<MultiPolygon> {

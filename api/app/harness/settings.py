@@ -37,13 +37,14 @@ def get_ip_salt() -> str:
 
 # The key of the owner. It goes only to the client of Anthropic: never log, store or return it.
 def get_anthropic_key() -> str:
-    key = os.environ.get(KEY_VARIABLE)
+    return os.environ.get(KEY_VARIABLE, "")
 
-    if not key or not get_ip_salt():
+
+# Without the key or the salt the chat is off.
+def check_secrets() -> None:
+    if not get_anthropic_key() or not get_ip_salt():
         logger.warning(NOT_CONFIGURED_LOG)
         raise ChatRefusedError(WarningCode.NOT_CONFIGURED)
-
-    return key
 
 
 # SystemExit stops the server and prints only its text, without the lines of the code.

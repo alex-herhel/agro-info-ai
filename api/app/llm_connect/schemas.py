@@ -1,12 +1,14 @@
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Literal
 
 from anthropic.types import ThinkingConfigParam
 from pydantic import BaseModel, Field, StringConstraints
 
-from ..common.constants import ChartMetric, WarningCode
-from ..harness.schemas import CostStep, PaidStep
+from ..common.constants import ChartMetric, StepName, WarningCode
 from .constants import QuestionCategory
+
+# The steps that call the model.
+PaidStep = Literal[StepName.CLASSIFY, StepName.WRITE_ANSWER]
 
 
 # What the model must return for the classification.
@@ -21,6 +23,22 @@ class ModelAnswer(BaseModel):
     charts: list[ChartMetric]
 
 
+class CostStep(BaseModel):
+    name: PaidStep
+    model: str
+    input_tokens: int
+    output_tokens: int
+    usd: float
+
+
+# A plain @dataclass from here on: only our own code fills these in. The pydantic models above
+# check data from outside or are turned into JSON.
+@dataclass
+class ModelPrice:
+    input: float
+    output: float
+
+
 # The settings of one kind of call.
 @dataclass
 class ModelCall:
@@ -33,9 +51,9 @@ class ModelCall:
     thinking: ThinkingConfigParam
 
 
-# Either `output` or `problem` is set.
+# What one call of the model gave. Either `output` or `problem` is set.
 @dataclass
-class ModelReply:
+class ModelCallResult:
     output: QuestionClass | ModelAnswer | None
     problem: WarningCode | None
     cost_steps: list[CostStep]

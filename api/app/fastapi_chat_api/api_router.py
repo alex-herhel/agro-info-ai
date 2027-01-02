@@ -3,7 +3,7 @@ from collections.abc import AsyncIterator
 from fastapi import APIRouter, Response
 
 from ..common.constants import HEALTH_STATUS
-from ..common.handlers import log_unexpected_error
+from ..common.logs import log_unexpected_error
 from ..harness.chat_runner import stream_reply
 from ..harness.limits import get_is_budget_reached, get_requests_left
 from ..harness.settings import get_settings

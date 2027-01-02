@@ -25,7 +25,8 @@ def update_cache(key: CacheKey, climate: Climate) -> None:
     climate_cache[key] = climate
 
 
-async def get_climate(latitude: float, longitude: float) -> Climate:
+# Takes the saved result of the rounded point, or asks Open-Meteo.
+async def get_point_climate(latitude: float, longitude: float) -> Climate:
     latitude = round(latitude, POINT_DIGITS)
     longitude = round(longitude, POINT_DIGITS)
     to_year = get_last_complete_year(date.today())

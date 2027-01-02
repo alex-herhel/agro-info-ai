@@ -13,6 +13,17 @@ CLASSIFY_MAX_TOKENS = 200
 ANSWER_MAX_TOKENS = 4000
 MAX_CHARTS = 4
 
+# In seconds. With WEATHER_TIMEOUT of mcp_client they are 51.5, less than the 55 the browser waits
+# (CHAT_API_TIMEOUT). Next.js gives up after 30 seconds of silence, so no step may be longer.
+CLASSIFY_TIMEOUT = 10
+ANSWER_TIMEOUT = 20
+
+TOKENS_IN_PRICE = 1_000_000
+USD_DIGITS = 7
+
+# Why the model stopped writing: it refused to answer.
+REFUSAL_STOP_REASON = "refusal"
+
 # Set here so that no environment variable can send the key to another address.
 ANTHROPIC_URL = "https://api.anthropic.com"
 MODEL_FAILURE_LOG = "The model did not answer: %s"

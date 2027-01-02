@@ -1,7 +1,7 @@
 from ..common.constants import StepName, WarningCode
-from ..common.plot import get_is_large_plot
-from ..harness.cost import get_total_usd
-from ..harness.schemas import Reply
+from ..langgraph_flow.schemas import ChatReply, ReplyPart
+from ..llm_connect.cost import get_total_usd
+from .plot import get_is_large_plot
 from .schemas import (
     Block,
     ChartBlock,
@@ -16,7 +16,7 @@ from .schemas import (
 )
 
 
-def get_chart_blocks(reply: Reply) -> list[ChartBlock]:
+def get_chart_blocks(reply: ChatReply) -> list[ChartBlock]:
     if reply.climate is None:
         return []
 
@@ -26,7 +26,7 @@ def get_chart_blocks(reply: Reply) -> list[ChartBlock]:
     ]
 
 
-def get_blocks(plot: Plot | None, reply: Reply) -> list[Block]:
+def get_blocks(plot: Plot | None, reply: ChatReply) -> list[Block]:
     blocks: list[Block] = get_chart_blocks(reply)
 
     # Without charts the reply shows no weather, so there is nothing to warn about.
@@ -47,7 +47,7 @@ def get_blocks(plot: Plot | None, reply: Reply) -> list[Block]:
     return blocks
 
 
-def get_chat_event(plot: Plot | None, reply_part: StepName | str | Reply) -> ChatEvent:
+def get_chat_event(plot: Plot | None, reply_part: ReplyPart) -> ChatEvent:
     # A StepName is a string too, so it goes first.
     if isinstance(reply_part, StepName):
         return StageEvent(type="stage", stage=reply_part)

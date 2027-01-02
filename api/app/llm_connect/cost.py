@@ -1,4 +1,5 @@
-from .constants import MODEL_PRICES, TOKENS_IN_PRICE, USD_DIGITS
+from .constants import TOKENS_IN_PRICE, USD_DIGITS
+from .models import MODEL_PRICES
 from .schemas import CostStep, PaidStep
 
 

@@ -1,10 +1,10 @@
-import { focusRingStyle } from "@/common/styles";
+import { focusRingStyle, squareButtonStyle } from "@/common/styles";
 
 import type { Side } from "./types";
 
 const movingStyle = "transition-all duration-300 motion-reduce:transition-none";
 
-export const tourButtonStyle = `size-9 cursor-pointer rounded-md border border-stone-300 bg-white text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-100 ${focusRingStyle}`;
+export const tourButtonStyle = `${squareButtonStyle} text-sm`;
 
 export const tourLayerStyle = "absolute inset-0 z-20 overflow-hidden";
 export const tourSpotlightStyle = "absolute inset-0";

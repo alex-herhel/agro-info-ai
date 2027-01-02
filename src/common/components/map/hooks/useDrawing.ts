@@ -51,6 +51,7 @@ export function useDrawing({ map, shape, setShape, showArea }: DrawingOptions) {
   const { points } = shape;
   const isDrawing = shape.kind === "drawing";
 
+  // No dependency list: the handlers use the latest points, so they are replaced after every render.
   useEffect(() => {
     if (!map || !isDrawing) {
       return;

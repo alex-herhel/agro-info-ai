@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from ..common.constants import ChartMetric, Language, StepName, WarningCode
 from ..common.models import YearValues
-from ..harness.schemas import CostStep
+from ..llm_connect.schemas import CostStep
 from .constants import LatitudeRange, LongitudeRange, MessageLength, PlotPoints
 
 Message = Annotated[

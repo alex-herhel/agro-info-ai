@@ -1,5 +1,3 @@
-import logging
-import traceback
 from collections.abc import Awaitable, Callable, Mapping
 from http import HTTPStatus
 
@@ -8,11 +6,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from ..common.logs import log_unexpected_error
 from .constants import (
     FIELD_ERROR_DETAILS,
-    LOGGER_NAME,
     SERVICE_NAME,
-    UNEXPECTED_ERROR_LOG,
     ErrorDetail,
     ErrorMediaType,
     ErrorStatus,
@@ -20,9 +17,7 @@ from .constants import (
     ErrorType,
     PydanticErrorType,
 )
-from .models import ErrorResponse, InvalidField
-
-logger = logging.getLogger(LOGGER_NAME)
+from .error_schemas import ErrorResponse, InvalidField
 
 
 def get_error_response(
@@ -103,14 +98,6 @@ async def handle_invalid_input(request: Request, error: RequestValidationError) 
         detail=detail,
         errors=errors,
     )
-
-
-# The error message can repeat the input, so only the error type and the code lines are logged.
-def log_unexpected_error(error: Exception) -> None:
-    error_name = type(error).__name__
-    code_lines = "".join(traceback.format_tb(error.__traceback__))
-
-    logger.error(UNEXPECTED_ERROR_LOG, error_name, code_lines)
 
 
 async def handle_unexpected_error(

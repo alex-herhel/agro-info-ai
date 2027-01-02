@@ -2,10 +2,11 @@ from collections.abc import AsyncIterator
 
 from ..common.constants import Language, StepName, WarningCode
 from ..langgraph_flow.graph import stream_answer
+from ..langgraph_flow.schemas import ChatReply, ReplyPart
 from .errors import ChatRefusedError
 from .limits import reserve_request, settle_request
-from .schemas import Reply, Visitor
-from .settings import get_anthropic_key
+from .schemas import Visitor
+from .settings import check_secrets, get_anthropic_key
 
 
 def check_plot(plot: list[tuple[float, float]] | None) -> None:
@@ -17,23 +18,23 @@ def check_plot(plot: list[tuple[float, float]] | None) -> None:
 # whole reply.
 async def stream_reply(
     message: str, language: Language, plot: list[tuple[float, float]] | None, visitor: Visitor
-) -> AsyncIterator[StepName | str | Reply]:
+) -> AsyncIterator[ReplyPart]:
     # The order matters: a refused message is not counted and costs nothing.
     try:
         check_plot(plot)
-        api_key = get_anthropic_key()
+        check_secrets()
         request_id = reserve_request(visitor)
     except ChatRefusedError as error:
-        yield Reply(problem=error.code)
+        yield ChatReply(problem=error.code)
         return
 
-    reply = Reply()
+    reply = ChatReply()
     unfinished_step = None
 
     try:
-        async for reply_part in stream_answer(message, language, plot, api_key):
+        async for reply_part in stream_answer(message, language, plot, get_anthropic_key()):
             # The reply so far: it arrives after each step.
-            if isinstance(reply_part, Reply):
+            if isinstance(reply_part, ChatReply):
                 reply = reply_part
                 unfinished_step = None
                 continue
