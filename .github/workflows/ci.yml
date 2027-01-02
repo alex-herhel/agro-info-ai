@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to the same branch stops the run of the old one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          python-version: "3.12"
+
+      - name: Install the packages of the web app
+        run: npm ci
+
+      - name: Install the packages of the server
+        run: uv sync --locked --directory api
+
+      - name: Check the code of the server
+        run: uv run --directory api ruff check
+
+      - name: Check the format of the server
+        run: uv run --directory api ruff format --check
+
+      # The build creates the types of Next.js that the typecheck needs.
+      - name: Build the web app
+        run: npm run build
+
+      - name: Check the types
+        run: npm run typecheck
+
+      - name: Check that the API types are up to date
+        run: |
+          npm --prefix scripts/api-types ci
+          npm run generate:types
+          git diff --exit-code
+
+      - name: Test the server
+        run: npm run test:api
+
+      - name: Test the web app
+        run: npm run test:web

@@ -33,7 +33,7 @@ flowchart LR
 - Requests per visitor and the spending of the whole demo are limited on the server. If the counters fail, nobody gets an answer: the budget matters more than availability.
 - The counters are in SQLite and the API is one process. That is enough for a demo and needs no separate database, but it does not scale to several machines.
 - The weather comes through a separate MCP server. It is one more process to run, but the source of the data can change without a change in the chat.
-- There are no automated tests yet. The chat is checked by hand with a fake model, without a key and without cost.
+- The automated tests replace Anthropic, Open-Meteo and the clock with fakes, so they are free and work offline. They do not check the quality of the answers or the look of the page.
 
 ## License
 
@@ -85,6 +85,7 @@ Open http://127.0.0.1:3001. An internet connection is needed for the map tiles a
 | `npm run typecheck` | TypeScript check. In a fresh clone run `npm run dev` or `npm run build` once before it: Next.js then creates the types it needs |
 | `uv run --directory api ruff check`, `uv run --directory api ruff format --check` | Code checks of the server |
 | `npm run generate:types` | Writes the API types to `src/common/types/api.d.ts`. Run it after a change of the API. Before the first run: `npm --prefix scripts/api-types ci` |
+| `npm run test:api`, `npm run test:web`, `npm test` | The tests of the server, of the web app, and both |
 
 `dev` and `build` first copy the MapLibre worker to `public/maplibre/`, so the browser loads it from this app.
 
@@ -92,10 +93,23 @@ The web app forwards `/api/...` to the server at `http://127.0.0.1:8001`. To use
 
 The server looks for the climate server at `http://127.0.0.1:8002/mcp`. To use another address, set `AGRO_INFO_MCP_URL` for `npm run dev:api`.
 
+## Tests
+
+```sh
+npm run test:api
+npm run test:web
+npm test
+```
+
+They cover the request and spending limits, the cost, privacy, the order and the failures of a reply, the settings, the monthly weather numbers, and the calculations of the web app, such as the area of a plot. They need no key and no internet, and use their own temporary file for the counters. A test of the web app is next to its code, in `*.test.ts`.
+
+GitHub runs all checks and tests on every pull request and after every push to `main` (`.github/workflows/ci.yml`).
+
 ## Code layout
 
 - `api/` - the server and the climate server, described in [its README](api/README.md)
 - `api/scripts/fake_chat/` - the server with a fake model, for checks without a key
+- `api/tests/` - the tests of the server
 - `scripts/api-types/` - generates the API types of the web app
 - `src/app/` - the pages (the map with the chat, and `/about`) and the layout
 - `src/common/components/map/` - the map, the toolbar and the status panel

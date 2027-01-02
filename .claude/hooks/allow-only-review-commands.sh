@@ -12,6 +12,7 @@ unsafe_option='--output|--ext-diff|--no-index|--textconv'
 case "$command" in
   "uv run --directory api ruff check" | "uv run --directory api ruff format --check") exit 0 ;;
   "npm run typecheck" | "npm run build") exit 0 ;;
+  "npm test" | "npm run test:api" | "npm run test:web") exit 0 ;;
   "npm audit" | "npm audit --omit=dev") exit 0 ;;
 esac
 
@@ -20,5 +21,5 @@ chat_check=$(awk '/^```sh$/ { inside = 1; next } /^```$/ { exit } inside' "$CLAU
 
 [[ -n "$chat_check" && "$command" == "$chat_check" ]] && exit 0
 
-echo "Blocked: this agent may run only one command at a time: git diff, log, show, status, blame, ls-files, merge-base or rev-parse with plain arguments; the ruff, typecheck and build commands of CLAUDE.md, exactly as written; npm audit, alone or with --omit=dev; or the whole sh block of the check-chat skill, unchanged. Read files with Read and Grep." >&2
+echo "Blocked: this agent may run only one command at a time: git diff, log, show, status, blame, ls-files, merge-base or rev-parse with plain arguments; the ruff, typecheck, build and test commands of CLAUDE.md, exactly as written; npm audit, alone or with --omit=dev; or the whole sh block of the check-chat skill, unchanged. Read files with Read and Grep." >&2
 exit 2

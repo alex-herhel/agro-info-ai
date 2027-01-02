@@ -10,7 +10,7 @@ Flow: the code checks that there is a plot -> Claude Haiku checks the question c
 - Run: `npm run dev:api` (8001), `npm run dev:mcp` (8002), `npm run dev` (3001).
 - Check: `npm run typecheck`, `npm run build`, `uv run --directory api ruff check`, `uv run --directory api ruff format --check`.
 - After a change of the API: `npm run generate:types`.
-- There are no automated tests yet.
+- Test: `npm test`, or `npm run test:api` and `npm run test:web`. Free and offline. CI runs all checks on every pull request.
 
 ## Behaviour that must not regress
 
