@@ -31,6 +31,7 @@ A hook allows only git commands that read and the commands below, one at a time,
 1. If `api/` changed: `uv run --directory api ruff check` and `uv run --directory api ruff format --check`.
 2. If the web app changed: `npm run build`, then `npm run typecheck`.
 3. If `api/` or the chat of the web app changed: the whole `sh` block under "Run" in the `check-chat` skill, as one command. If a log says that the address is already in use, the result does not count. Skip its part "In the browser".
+4. Always: `npm test`.
 
 Then run `git status --short` again: the checks must not change files that git tracks.
 

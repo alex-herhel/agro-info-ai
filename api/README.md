@@ -19,6 +19,8 @@ Paths are relative to `app/`; `main.py` creates the server. Every folder has its
 
 `scripts/fake_chat/`, next to `app/`, starts the same server with a fake model, for development only: `main.py` sets a fake key and a temporary file for the counters, `model.py` answers instead of Anthropic with a fixed text. A question with the word "joke" is off topic for it. The weather is real. How to run it is in [the `check-chat` skill](../.claude/skills/check-chat/SKILL.md).
 
+`tests/` has the same folders as `app/`. `fakes.py` replaces Anthropic, Open-Meteo and the clock, `conftest.py` prepares every test, `helpers.py` has the visitor that asks questions, `constants.py` the sample data. Start reading with `harness/test_request_limit.py`.
+
 ## Path of a message
 
 1. `api_router.py` gets the body, already checked by `schemas.py`, and the visitor from `visitor.py`.

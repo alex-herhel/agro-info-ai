@@ -47,6 +47,7 @@ cd "$CLONE"
 uv run --directory api ruff check && uv run --directory api ruff format --check
 npm ci && npm run build && npm run typecheck
 npm --prefix scripts/api-types ci && npm run generate:types && git diff --exit-code
+npm test
 ```
 
 The build goes before the typecheck: it creates the types that the typecheck needs.

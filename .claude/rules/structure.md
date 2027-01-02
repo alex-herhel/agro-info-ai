@@ -8,6 +8,7 @@ docs/images/            pictures for the README
 scripts/                copies the MapLibre worker to public/maplibre/ before dev and build
   api-types/            a separate package that generates src/common/types/api.d.ts from the server
 constants.ts            security headers and the server address used by next.config.ts
+vitest.config.mjs       settings of the web tests
 api/
   pyproject.toml
   app/
@@ -42,6 +43,11 @@ api/
     mcp_client/         calls the MCP server from the chat
     mcp_server/         the MCP server, a separate process: Open-Meteo and the monthly numbers
     common/             only what two or more folders use
+  tests/                the same folders as app/, with test_<subject>.py
+    conftest.py         prepares every test
+    fakes.py            Anthropic, Open-Meteo and the clock
+    helpers.py          the visitor that asks questions, and its replies
+    constants.py        sample data
   scripts/              development only, the app never imports it
     fake_chat/          the server with a fake model, for the check-chat skill
 src/
@@ -87,6 +93,14 @@ src/
 - Errors are `application/problem+json` and never repeat the input. Request bodies and coordinates are never logged.
 - Never edit `src/common/types/api.d.ts` by hand: run `npm run generate:types` after a change of the API.
 - `api/README.md` is kept up to date.
+
+## Tests
+
+- A test checks one behaviour, and its name is a full sentence.
+- Only what lies outside the code is replaced: Anthropic, Open-Meteo, the clock, the environment variables and with them the counters file, the address of the MCP server, which then runs inside the test, and `fetch` in web tests. Tests never use the network or a real key.
+- A web test is next to its code: `<file>.test.ts`. It covers functions, not components.
+- Sample data used by one test file may stay in that file. Fixtures are named as things, not verbs; `start_app`, which gives a function, is the exception.
+- Tests may import the fake model from `api/scripts/fake_chat/`.
 
 ## Styles
 

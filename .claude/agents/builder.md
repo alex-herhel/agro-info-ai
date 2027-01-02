@@ -32,7 +32,7 @@ Stop. Do not invent another way. Report what you found with `file:line`, what is
 
 ## Check
 
-Run `uv run --directory api ruff check`, `uv run --directory api ruff format --check` and `npm run typecheck`, and fix what your change broke. The `reviewer` runs the build and the chat with the fake model.
+Run `uv run --directory api ruff check`, `uv run --directory api ruff format --check`, `npm run typecheck` and `npm test`, and fix what your change broke. The `reviewer` runs the build and the chat with the fake model.
 
 ## Report
 

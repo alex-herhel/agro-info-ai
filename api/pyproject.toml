@@ -25,5 +25,13 @@ select = ["E", "F", "I", "W", "ANN201", "ANN202"]
 [dependency-groups]
 dev = [
     "httpx2>=2.18.4",
+    "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Without the cache the tests leave no files in the repository.
+addopts = "-p no:cacheprovider"
+# A test marked as an expected failure must be updated when it starts to pass.
+xfail_strict = true

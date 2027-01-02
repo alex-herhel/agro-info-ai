@@ -12,6 +12,9 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 3001",
     "typecheck": "tsc --noEmit",
+    "test": "npm run test:api && npm run test:web",
+    "test:api": "uv run --directory api pytest",
+    "test:web": "vitest run",
     "generate:types": "npm --prefix scripts/api-types run generate"
   },
   "dependencies": {
@@ -28,6 +31,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }
