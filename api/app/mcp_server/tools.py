@@ -1,13 +1,14 @@
 from mcp.server.mcpserver.exceptions import ToolError
 
-from ..common.handlers import log_unexpected_error
+from ..common.logs import log_unexpected_error
 from ..common.models import Climate
-from . import climate as climate_service
+from .climate import get_point_climate
 from .constants import WEATHER_UNAVAILABLE_MESSAGE
 from .errors import WeatherUnavailableError
 
 
-# The docstring is the description of the tool that MCP clients see.
+# MCP clients see the name of this function as the name of the tool, and the docstring as its
+# description.
 async def get_climate(latitude: float, longitude: float) -> Climate:
     """Weather of a point in Ukraine for each of the last 5 full years, by month.
 
@@ -17,7 +18,7 @@ async def get_climate(latitude: float, longitude: float) -> Climate:
     Not a forecast.
     """
     try:
-        return await climate_service.get_climate(latitude, longitude)
+        return await get_point_climate(latitude, longitude)
     except WeatherUnavailableError:
         raise ToolError(WEATHER_UNAVAILABLE_MESSAGE) from None
     except Exception as error:

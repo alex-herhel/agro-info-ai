@@ -1,16 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { CSP_DIRECTIVES, CSP_HEADER } from "./constants";
+import {
+  CSP_DEVELOPMENT_SCRIPTS,
+  CSP_DEVELOPMENT_STYLES,
+  CSP_DIRECTIVES,
+  CSP_HEADER,
+  CSP_SCRIPTS,
+  CSP_STYLES,
+} from "./constants";
 
 function getContentSecurityPolicy(nonce: string) {
   const isDevelopment = process.env.NODE_ENV === "development";
-  const scripts = `script-src 'self' 'nonce-${nonce}'`;
-  const styles = "style-src 'self'";
+  const scripts = `${CSP_SCRIPTS} 'nonce-${nonce}'`;
 
   return [
     ...CSP_DIRECTIVES,
-    isDevelopment ? `${scripts} 'unsafe-eval'` : scripts,
-    isDevelopment ? `${styles} 'unsafe-inline'` : styles,
+    isDevelopment ? `${scripts} ${CSP_DEVELOPMENT_SCRIPTS}` : scripts,
+    isDevelopment ? `${CSP_STYLES} ${CSP_DEVELOPMENT_STYLES}` : CSP_STYLES,
   ].join("; ");
 }
 

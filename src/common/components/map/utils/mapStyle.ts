@@ -9,13 +9,14 @@ import {
   EXTRA_SOURCES,
   HIDDEN_BASEMAP_LAYERS,
   MASK_TILE_OPTIONS,
+  OBLAST_BORDERS,
   OBLAST_LABEL_LAYER,
   OVERLAY_LAYERS,
   SATELLITE_LAYER,
   SOURCE_IDS,
 } from "../constants";
 
-import { getOblastLabels, OBLAST_BORDERS } from "./boundaries";
+import { getOblastLabels } from "./boundaries";
 import { getNameExpression, isNamedLayer } from "./labels";
 import { getCountryMask } from "./mask";
 

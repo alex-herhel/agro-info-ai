@@ -22,12 +22,16 @@ dependencies = [
     { name = "httpx" },
     { name = "jiter" },
     { name = "langgraph" },
+    { name = "langsmith" },
     { name = "mcp" },
+    { name = "pydantic" },
+    { name = "starlette" },
     { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx2" },
     { name = "ruff" },
 ]
 
@@ -38,12 +42,18 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "jiter", specifier = ">=0.21.0" },
     { name = "langgraph", specifier = ">=1.3.6" },
+    { name = "langsmith", specifier = ">=0.18.3" },
     { name = "mcp", specifier = ">=2.4.1" },
+    { name = "pydantic", specifier = ">=2.14.4" },
+    { name = "starlette", specifier = ">=1.11.2" },
     { name = "uvicorn", specifier = ">=0.58.0" },
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "ruff", specifier = ">=0.17.8" }]
+dev = [
+    { name = "httpx2", specifier = ">=2.18.4" },
+    { name = "ruff", specifier = ">=0.17.8" },
+]
 
 [[package]]
 name = "annotated-doc"

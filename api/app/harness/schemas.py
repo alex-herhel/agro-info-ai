@@ -1,12 +1,6 @@
-from typing import Literal
-
 from pydantic import BaseModel
 
-from ..common.constants import ChartMetric, StepName, WarningCode
-from ..common.models import Climate
-
-# The steps that call the model.
-PaidStep = Literal[StepName.CLASSIFY, StepName.WRITE_ANSWER]
+# Pydantic models: usage_store.py turns the first two into SQL values with model_dump().
 
 
 # Only hashes: neither the cookie nor the address can be read from them.
@@ -27,28 +21,3 @@ class Settings(BaseModel):
     daily_cap_usd: float
     monthly_cap_usd: float
     has_docs: bool
-
-
-class ModelPrice(BaseModel):
-    input: float
-    output: float
-
-
-class CostStep(BaseModel):
-    name: PaidStep
-    model: str
-    input_tokens: int
-    output_tokens: int
-    usd: float
-
-
-class Reply(BaseModel):
-    problem: WarningCode | None = None
-    climate: Climate | None = None
-    charts: list[ChartMetric] = []
-    answer: str | None = None
-    cost_steps: list[CostStep] = []
-    # A call ended without its token numbers, but Anthropic may still charge for it.
-    is_cost_unknown: bool = False
-    # The message was taken from the visitor's requests.
-    is_counted: bool = False

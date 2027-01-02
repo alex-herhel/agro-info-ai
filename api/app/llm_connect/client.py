@@ -9,9 +9,9 @@ from jiter import from_json
 from pydantic import ValidationError
 
 from ..common.constants import LOGGER_NAME, WarningCode
-from ..harness.cost import get_cost_step
-from .constants import AI_EFFORT, ANTHROPIC_URL, MODEL_FAILURE_LOG
-from .schemas import ModelAnswer, ModelCall, ModelReply, QuestionClass
+from .constants import AI_EFFORT, ANTHROPIC_URL, MODEL_FAILURE_LOG, REFUSAL_STOP_REASON
+from .cost import get_cost_step
+from .schemas import ModelAnswer, ModelCall, ModelCallResult, QuestionClass
 
 logger = logging.getLogger(LOGGER_NAME)
 
@@ -45,17 +45,17 @@ def get_output(response: Message, call: ModelCall) -> QuestionClass | ModelAnswe
         return None
 
 
-def get_model_reply(response: Message, call: ModelCall) -> ModelReply:
+def get_call_result(response: Message, call: ModelCall) -> ModelCallResult:
     usage = response.usage
     cost_step = get_cost_step(call.step, call.model, usage.input_tokens, usage.output_tokens)
 
-    if response.stop_reason == "refusal":
-        return ModelReply(output=None, problem=WarningCode.REFUSED, cost_steps=[cost_step])
+    if response.stop_reason == REFUSAL_STOP_REASON:
+        return ModelCallResult(output=None, problem=WarningCode.REFUSED, cost_steps=[cost_step])
 
     output = get_output(response, call)
     problem = None if output else WarningCode.AI_UNAVAILABLE
 
-    return ModelReply(output=output, problem=problem, cost_steps=[cost_step])
+    return ModelCallResult(output=output, problem=problem, cost_steps=[cost_step])
 
 
 # The model writes {"answer": "...", "charts": [...]} piece by piece. This reads the answer from
@@ -84,14 +84,14 @@ async def write_new_text(stream: AsyncMessageStream, write_text: Callable[[str],
             written_text = answer
 
 
-# The only place that calls the model. It never raises: a problem is a part of the reply.
+# The only place that calls the model. It never raises: a problem is a part of the result.
 # `write_text` gets the pieces of the answer while the model writes it.
-async def create_model_reply(
+async def call_model(
     client: AsyncAnthropic,
     call: ModelCall,
     message: str,
     write_text: Callable[[str], None] | None = None,
-) -> ModelReply:
+) -> ModelCallResult:
     try:
         model_stream = client.messages.stream(
             model=call.model,
@@ -109,12 +109,12 @@ async def create_model_reply(
 
             response = await stream.get_final_message()
 
-        return get_model_reply(response, call)
+        return get_call_result(response, call)
     # The error holds the request with the key and the message, so only the type is logged.
     except Exception as error:
         logger.warning(MODEL_FAILURE_LOG, type(error).__name__)
 
-        return ModelReply(
+        return ModelCallResult(
             output=None,
             problem=WarningCode.AI_UNAVAILABLE,
             cost_steps=[],

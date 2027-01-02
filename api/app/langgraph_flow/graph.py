@@ -5,9 +5,9 @@ from langgraph.graph.state import CompiledStateGraph
 from langsmith import tracing_context
 
 from ..common.constants import Language, StepName
-from ..harness.schemas import Reply
 from ..llm_connect.client import create_ai_client
 from .constants import StreamMode
+from .schemas import ChatReply, ReplyPart
 from .state import ChatContext, ChatState
 from .steps import classify, fetch_weather, write_answer
 
@@ -43,7 +43,7 @@ chat_graph = create_chat_graph()
 # The last one is the whole reply.
 async def stream_answer(
     message: str, language: Language, plot: list[tuple[float, float]], api_key: str
-) -> AsyncIterator[StepName | str | Reply]:
+) -> AsyncIterator[ReplyPart]:
     first_state: ChatState = {"question": message, "language": language}
 
     # LangSmith would send the whole state to its service if its environment variables were set.
@@ -58,5 +58,5 @@ async def stream_answer(
                 if mode == StreamMode.PROGRESS:
                     yield data
                 else:
-                    # Reply takes only its own fields from the state.
-                    yield Reply.model_validate(data)
+                    # ChatReply takes only its own fields from the state.
+                    yield ChatReply.model_validate(data)

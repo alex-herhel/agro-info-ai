@@ -17,21 +17,26 @@ api/
       schemas.py        request and response models
       serializers.py    turns the reply into events
       visitor.py        the visitor of a request
+      error_handlers.py the error responses
+      error_schemas.py  error response models
+      openapi.py        corrects the error format in the API schema
+      plot.py           checks whether the plot is large
     harness/            our harness: what surrounds the model
       chat_runner.py    the way of every message, the entry point
       settings.py       the owner's key and the other environment variables
       limits.py         request and spending limits
       usage_store.py    the storage of usage data
       queries.py        its SQL texts
-      cost.py           tokens and dollars
-      constants.py      time limits, prices, defaults
+      constants.py      variable names, defaults, held prices
     langgraph_flow/     the graph
       graph.py          the order of the steps
       steps.py          what each step does
       state.py          what the steps pass to each other
+      schemas.py        the reply and its parts
     llm_connect/        the connection to Claude
       client.py         the only place that calls Anthropic
-      models.py         the settings of each call
+      models.py         the settings of each call and the prices
+      cost.py           tokens and dollars
       prompts.py        the prompts
       messages.py       the messages for the model
     mcp_client/         calls the MCP server from the chat
@@ -48,7 +53,7 @@ src/
       hooks/
       utils/
       data/             static data files
-      constants.ts
+      constants.ts      or a constants/ folder with an index.ts when there are several subjects
       styles.ts
       texts.ts          interface texts in every language
       types.ts
@@ -62,7 +67,7 @@ src/
 - Folders in `src/common/components/` do not import from each other. The page in `src/app/` connects them.
 - Code goes to the shared folders of `src/common/` only when at least two parts of the page use it. Icons always go to `src/common/icons/`.
 - Create a folder or a file when it is first needed; no empty placeholders.
-- Constants never share a file with code: they live in `constants.ts` next to the code that uses them (`constants.mjs` in `scripts/`). This includes URLs, limits and names.
+- Constants never share a file with code: they live in `constants.ts` next to the code that uses them, or in a `constants/` folder with an `index.ts` when there are several subjects (`constants.mjs` in `scripts/`). This includes URLs, limits and names.
 - Interface texts live in `texts.ts`, in Ukrainian and English. A text is never written directly in a component. Exceptions are names that are the same in every language: they are constants.
 - Function names start with a verb. React components and hooks follow the React naming.
 - If nothing fits, stop and ask the owner; do not invent a new place.
@@ -72,6 +77,7 @@ src/
 - A folder in `api/app/` is named after its technology or its job. Files inside it are flat, without subfolders. A folder has `constants.py`, `schemas.py` and `errors.py` when it needs them.
 - `api_router.py` holds only the router object and its route handlers. Route paths are written directly in the `@router` decorators.
 - Only `fastapi_chat_api/` knows about HTTP.
+- Imports go one way: `fastapi_chat_api` -> `harness` -> `langgraph_flow` -> `llm_connect` and `mcp_client`.
 - `mcp_server/` is a separate process: the chat reaches it only through `mcp_client/`. They share only `common/`.
 - Only `llm_connect/client.py` calls Anthropic. The key is read in `harness/settings.py`, passed explicitly, and never enters the state of the graph, an event, a log or an error text. LangSmith tracing stays off.
 - No model is called before `harness/limits.py` has allowed the request.

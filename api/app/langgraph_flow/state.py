@@ -6,7 +6,7 @@ from anthropic import AsyncAnthropic
 
 from ..common.constants import ChartMetric, Language, WarningCode
 from ..common.models import Climate
-from ..harness.schemas import CostStep
+from ..llm_connect.schemas import CostStep
 
 
 # What the steps read and add. The key and the plot are never here.
@@ -25,6 +25,7 @@ class ChatState(TypedDict, total=False):
 
 
 # What the steps use but do not change. The client holds the key.
+# A @dataclass, not a pydantic model: our own code fills it in, so there is nothing to check.
 @dataclass
 class ChatContext:
     client: AsyncAnthropic

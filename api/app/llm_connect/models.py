@@ -1,8 +1,15 @@
 from ..common.constants import StepName
-from ..harness.constants import ANSWER_TIMEOUT, CLASSIFY_TIMEOUT
-from .constants import ANSWER_MAX_TOKENS, ANSWER_MODEL, CLASSIFY_MAX_TOKENS, CLASSIFY_MODEL
+from .constants import (
+    ANSWER_MAX_TOKENS,
+    ANSWER_MODEL,
+    ANSWER_TIMEOUT,
+    CLASSIFY_MAX_TOKENS,
+    CLASSIFY_MODEL,
+    CLASSIFY_TIMEOUT,
+    HAIKU,
+)
 from .prompts import ANSWER_PROMPT, CLASSIFY_PROMPT
-from .schemas import ModelAnswer, ModelCall, QuestionClass
+from .schemas import ModelAnswer, ModelCall, ModelPrice, QuestionClass
 
 CLASSIFY_CALL = ModelCall(
     step=StepName.CLASSIFY,
@@ -23,3 +30,7 @@ ANSWER_CALL = ModelCall(
     timeout=ANSWER_TIMEOUT,
     thinking={"type": "adaptive"},
 )
+
+# Dollars per million tokens for prompts up to 100,000 tokens. Longer prompts cost more, but the
+# limit of the message length keeps every prompt far below that.
+MODEL_PRICES = {HAIKU: ModelPrice(input=0.10, output=0.50)}

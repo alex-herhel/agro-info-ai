@@ -5,17 +5,17 @@ How to install, configure and run it is described in the [root README](../README
 
 ## Folders
 
-Paths are relative to `app/`; `main.py` creates the server. Every folder has its own `constants.py`.
+Paths are relative to `app/`; `main.py` creates the server. Every folder has its own `constants.py`. Imports go one way: `fastapi_chat_api` -> `harness` -> `langgraph_flow` -> `llm_connect` and `mcp_client`; `common` imports none of them.
 
 | Folder | What is there |
 |---|---|
-| `fastapi_chat_api/` | The chat addresses (`api_router.py`), the request and response formats (`schemas.py`), the reply turned into events (`serializers.py`), the visitor of a request (`visitor.py`) |
-| `harness/` | What surrounds the model: the way of every message (`chat_runner.py`, start here), the key and other settings (`settings.py`), the limits and their storage (`limits.py`, `usage_store.py`, `queries.py`), tokens and dollars (`cost.py`), time limits and prices (`constants.py`) |
-| `langgraph_flow/` | The order of the steps (`graph.py`), what each step does (`steps.py`), what they pass to each other (`state.py`) |
-| `llm_connect/` | The only place that calls Claude (`client.py`), the settings of the two calls (`models.py`), the prompts (`prompts.py`), the messages for the model (`messages.py`), the answers it must return (`schemas.py`) |
-| `mcp_client/` | Asks the climate server for the weather of the plot |
+| `fastapi_chat_api/` | The chat addresses (`api_router.py`), the request and response formats (`schemas.py`), the reply turned into events (`serializers.py`), the visitor of a request (`visitor.py`), the size of a plot (`plot.py`), the error answers (`error_handlers.py`, `error_schemas.py`), the error format in the API description (`openapi.py`) |
+| `harness/` | What surrounds the model: the way of every message (`chat_runner.py`, start here), the key and other settings (`settings.py`), the limits and their storage (`limits.py`, `usage_store.py`, `queries.py`) |
+| `langgraph_flow/` | The order of the steps (`graph.py`), what each step does (`steps.py`), what they pass to each other (`state.py`), the reply they make (`schemas.py`) |
+| `llm_connect/` | The only place that calls Claude (`client.py`), the settings of the two calls and the prices (`models.py`), tokens and dollars (`cost.py`), the prompts (`prompts.py`), the messages for the model (`messages.py`), the answers it must return (`schemas.py`), time limits of the calls (`constants.py`) |
+| `mcp_client/` | Asks the climate server for the weather of the center of the plot |
 | `mcp_server/` | The climate server, a separate process: `main.py` creates it, `tools.py` holds its only tool, `climate.py` the saved results, `open_meteo.py` the request, `metrics.py` the monthly values of each year |
-| `common/` | What several folders use: error handlers, the climate models, the size and the center of a plot |
+| `common/` | What several folders use: the climate models (`models.py`), the log helpers (`logs.py`), the codes of steps, warnings and charts (`constants.py`) |
 
 `scripts/fake_chat/`, next to `app/`, starts the same server with a fake model, for development only: `main.py` sets a fake key and a temporary file for the counters, `model.py` answers instead of Anthropic with a fixed text. A question with the word "joke" is off topic for it. The weather is real. How to run it is in [the `check-chat` skill](../.claude/skills/check-chat/SKILL.md).
 
@@ -118,7 +118,7 @@ Before putting the app on the internet, place a reverse proxy in front of it tha
 
 ## Models and cost
 
-- Both calls use `claude-haiku-5-5` with low effort; `classify` runs without thinking. To change a model, edit `llm_connect/constants.py` and add its price to `MODEL_PRICES` in `harness/constants.py`.
+- Both calls use `claude-haiku-5-5` with low effort; `classify` runs without thinking. To change a model, edit `llm_connect/constants.py` and add its price to `MODEL_PRICES` in `llm_connect/models.py`.
 - The [prices](https://platform.claude.com/docs/en/about-claude/pricing) are $0.10 per million input tokens and $0.50 per million output tokens, for prompts up to 100,000 tokens. The thinking of the model counts as output.
 - The cost is an estimate from the tokens Anthropic reports.
 - When the visitor leaves, the graph and the call to Anthropic are stopped.

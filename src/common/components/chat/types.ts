@@ -7,7 +7,7 @@ export type TextBlock = Extract<Block, { type: "text" }>;
 export type CostBlock = Extract<Block, { type: "cost" }>;
 
 /** The value of a month in one year and its average over all years of the chart. */
-export type ChartPoint = { month: string; value: number; average: number };
+type ChartPoint = { month: string; value: number; average: number };
 
 export type ChartYear = {
   year: number;
@@ -29,7 +29,7 @@ export type Chart = {
 /** `sourceLabel` and `source` are the texts before and after the link to the weather source. */
 export type ChartGroup = { charts: Chart[]; sourceLabel: string; source: string };
 
-export type CostStep = { name: string; details: string; price: string };
+type CostStep = { name: string; details: string; price: string };
 
 /** The texts are ready, as in a chart. */
 export type CostSummary = {

@@ -5,6 +5,8 @@ from datetime import UTC, datetime
 from ipaddress import ip_address, ip_network
 
 from ..common.constants import LOGGER_NAME, StepName, WarningCode
+from ..langgraph_flow.schemas import ChatReply
+from ..llm_connect.cost import get_total_usd
 from .constants import (
     DAY_FORMAT,
     IPV6_NETWORK_BITS,
@@ -13,9 +15,8 @@ from .constants import (
     UNFINISHED_STEP_USD,
     USAGE_FAILURE_LOG,
 )
-from .cost import get_total_usd
 from .errors import ChatRefusedError
-from .schemas import Period, Reply, Visitor
+from .schemas import Period, Visitor
 from .settings import get_ip_salt, get_settings
 from .usage_store import UsageStore, open_usage_store
 
@@ -40,7 +41,8 @@ def get_network(ip: str) -> str:
     return str(ip_network((address, IPV6_NETWORK_BITS), strict=False))
 
 
-def get_visitor(cookie_id: str, ip: str) -> Visitor:
+# Keeps only the hashes of what identifies the visitor.
+def get_hashed_visitor(cookie_id: str, ip: str) -> Visitor:
     return Visitor(cookie_hash=get_hash(cookie_id), ip_hash=get_hash(get_network(ip)))
 
 
@@ -99,7 +101,7 @@ def reserve_request(visitor: Visitor) -> int:
 # Replaces the held price with the real one. If the visitor left, `reply` has only the finished
 # steps, and `unfinished_step` is the step that was running. Returns whether the request stays
 # counted.
-def settle_request(request_id: int, reply: Reply, unfinished_step: StepName | None) -> bool:
+def settle_request(request_id: int, reply: ChatReply, unfinished_step: StepName | None) -> bool:
     if reply.is_cost_unknown:
         return True
 

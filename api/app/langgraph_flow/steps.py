@@ -1,21 +1,21 @@
 from langgraph.runtime import Runtime
 
 from ..common.constants import ChartMetric, StepName, WarningCode
-from ..llm_connect.client import create_model_reply
+from ..llm_connect.client import call_model
 from ..llm_connect.constants import MAX_CHARTS, QuestionCategory
 from ..llm_connect.messages import get_answer_message, get_classify_message
 from ..llm_connect.models import ANSWER_CALL, CLASSIFY_CALL
-from ..llm_connect.schemas import ModelReply, QuestionClass
-from ..mcp_client.climate import get_climate
+from ..llm_connect.schemas import ModelCallResult, QuestionClass
+from ..mcp_client.climate import get_plot_climate
 from .constants import DEFAULT_CHARTS, MIN_AGRO_SCORE
 from .state import ChatContext, ChatState
 
 
-def get_reply_state(reply: ModelReply) -> ChatState:
+def get_result_state(result: ModelCallResult) -> ChatState:
     return {
-        "problem": reply.problem,
-        "cost_steps": reply.cost_steps,
-        "is_cost_unknown": reply.is_cost_unknown,
+        "problem": result.problem,
+        "cost_steps": result.cost_steps,
+        "is_cost_unknown": result.is_cost_unknown,
     }
 
 
@@ -29,10 +29,10 @@ async def classify(state: ChatState, runtime: Runtime[ChatContext]) -> ChatState
     runtime.stream_writer(StepName.CLASSIFY)
 
     message = get_classify_message(state["question"])
-    reply = await create_model_reply(runtime.context.client, CLASSIFY_CALL, message)
-    new_state = get_reply_state(reply)
+    result = await call_model(runtime.context.client, CLASSIFY_CALL, message)
+    new_state = get_result_state(result)
 
-    if reply.output and not get_is_agro_question(reply.output):
+    if result.output and not get_is_agro_question(result.output):
         new_state["problem"] = WarningCode.OFF_TOPIC
 
     return new_state
@@ -41,7 +41,7 @@ async def classify(state: ChatState, runtime: Runtime[ChatContext]) -> ChatState
 async def fetch_weather(state: ChatState, runtime: Runtime[ChatContext]) -> ChatState:
     runtime.stream_writer(StepName.FETCH_WEATHER)
 
-    climate = await get_climate(runtime.context.plot)
+    climate = await get_plot_climate(runtime.context.plot)
 
     if climate is None:
         return {"problem": WarningCode.WEATHER_UNAVAILABLE}
@@ -60,13 +60,11 @@ async def write_answer(state: ChatState, runtime: Runtime[ChatContext]) -> ChatS
     runtime.stream_writer(StepName.WRITE_ANSWER)
 
     message = get_answer_message(state["question"], state["language"], state["climate"])
-    reply = await create_model_reply(
-        runtime.context.client, ANSWER_CALL, message, runtime.stream_writer
-    )
-    new_state = get_reply_state(reply)
+    result = await call_model(runtime.context.client, ANSWER_CALL, message, runtime.stream_writer)
+    new_state = get_result_state(result)
 
-    if reply.output:
-        new_state["answer"] = reply.output.answer
-        new_state["charts"] = get_shown_charts(reply.output.charts)
+    if result.output:
+        new_state["answer"] = result.output.answer
+        new_state["charts"] = get_shown_charts(result.output.charts)
 
     return new_state

@@ -4,16 +4,17 @@ import type { ReactNode } from "react";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import "@/common/styles/index.css";
-import { LANGUAGE_COOKIE } from "@/common/constants";
+import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE, LANGUAGES } from "@/common/constants";
 import { LanguageProvider } from "@/common/contexts/LanguageContext";
-import { getLanguage } from "@/common/utils/getLanguage";
 
 export const metadata: Metadata = { title: "AgroInfo" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Reading the cookies also keeps the page from being prerendered: the CSP nonce is new for every request.
   const cookieStore = await cookies();
-  const language = getLanguage(cookieStore.get(LANGUAGE_COOKIE)?.value);
+  const savedLanguage = cookieStore.get(LANGUAGE_COOKIE)?.value;
+  // The cookie can hold anything, so only the known codes are accepted.
+  const language = LANGUAGES.find((code) => code === savedLanguage) ?? DEFAULT_LANGUAGE;
 
   return (
     <html lang={language}>

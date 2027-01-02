@@ -100,7 +100,7 @@ const EN_TEXTS = {
   },
 };
 
-export type ChatTexts = typeof EN_TEXTS;
+type ChatTexts = typeof EN_TEXTS;
 
 const UK_TEXTS: ChatTexts = {
   title: "Чат",

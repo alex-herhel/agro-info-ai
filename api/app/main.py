@@ -1,9 +1,10 @@
 from fastapi import FastAPI
 
-from .common.constants import API_PREFIX, APP_TITLE, OPENAPI_PATH
-from .common.handlers import register_error_handlers
-from .common.utils import update_library_log_levels, update_openapi_error_media_type
+from .common.logs import update_library_log_levels
 from .fastapi_chat_api import api_router
+from .fastapi_chat_api.constants import API_PREFIX, APP_TITLE, OPENAPI_PATH
+from .fastapi_chat_api.error_handlers import register_error_handlers
+from .fastapi_chat_api.openapi import update_openapi_error_media_type
 from .harness.settings import get_settings
 
 

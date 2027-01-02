@@ -4,7 +4,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from ..common.constants import HEALTH_STATUS
-from ..common.utils import update_library_log_levels
+from ..common.logs import update_library_log_levels
 from .constants import SERVER_NAME
 from .tools import get_climate
 
